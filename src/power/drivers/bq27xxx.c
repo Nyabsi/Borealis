@@ -10,7 +10,6 @@
 
 #include "device.h"
 #include "bq27xxx.h"
-#include "utils.h"
 #include "config.h"
 #include "debug.h"
 #include "eventlog.h"
@@ -569,7 +568,8 @@ static uint8_t set_write(const uint8_t *set)
 
 static void settings_check(void)
 {
-	uint8_t *set = 0;
+	static uint8_t store[BQ27_SET_MOST];
+	const uint8_t *set = 0;
 	uint8_t head[SET_HEAD];
 	uint32_t number = bq27_control(Q_DM_CODE);
 	bool from_store = false, none_stored = false, good = false;
@@ -590,10 +590,13 @@ static void settings_check(void)
 		memcpy(&length, head + SET_LENGTH, 2);
 		from_store = true;
 		want = head[SET_NUMBER];
-		set = work_area_take(length + (unsigned)SET_HEAD);
-		if (!set || !lds_read(LDS_GAUGE, LDS_GAUGE_LAST, 0, set,
-		                      length + (unsigned)SET_HEAD))
+		if (length + (unsigned)SET_HEAD > sizeof store)
+			goto none;
+		if (!lds_read(LDS_GAUGE, LDS_GAUGE_LAST, 0, store,
+		              length + (unsigned)SET_HEAD))
 			goto done;
+
+		set = store;
 		if (bq27_set_bad(set))
 			goto none;
 		if (unseal() || bq27_tell(Q_RESET) || set_write(set))
@@ -627,8 +630,6 @@ none:
 check:
 	good = bq27_control(Q_DM_CODE) == want;
 done:
-	if (set)
-		work_area_give(set);
 	if (from_store || none_stored)
 		log_gauge_settings(from_store, none_stored, good);
 

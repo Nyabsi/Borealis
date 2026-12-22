@@ -5,6 +5,7 @@
  *
  * Authors:
  *	Nyabsi <nyabsi@sovellus.cc>
+ *	YusufOzmen01 <yusufmarquina@gmail.com>
  */
 
 #include "bq27xxx_update.h"
@@ -42,7 +43,7 @@ bool bq27_update_refused(uint8_t type)
 
 uint32_t bq27_apply_settings(void)
 {
-	static uint8_t set[0x180];
+	static uint8_t set[BQ27_SET_MOST];
 	struct region s;
 	uint32_t got = 0, n;
 	bool ok = false;

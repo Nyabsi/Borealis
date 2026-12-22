@@ -13,7 +13,8 @@
 
 #include "common.h"
 
-#define BQ27_RESET 0x0A /* for bq27_tell() */
+#define BQ27_RESET 0x0A     /* for bq27_tell() */
+#define BQ27_SET_MOST 0x180 /* bytes of a stored set */
 
 /* types */
 enum {
