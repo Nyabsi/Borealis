@@ -1,0 +1,21 @@
+#!/bin/sh
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+#
+# Authors:
+#	Nyabsi <nyabsi@sovellus.cc>
+
+# Refuses a commit whose message has no sign-off, or one from a no-reply
+# address. Switch it on with:
+#   git config core.hooksPath .githooks
+
+if ! grep -q -E '^Signed-off-by: .+ <.+@.+>$' "$1"; then
+	echo "commit refused: no Signed-off-by line, use git commit -s" >&2
+	exit 1
+fi
+
+if grep '^Signed-off-by: ' "$1" | grep -q -i -E 'no-?reply'; then
+	echo "commit refused: sign off with an address you can be reached at" >&2
+	exit 1
+fi
