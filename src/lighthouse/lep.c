@@ -5,6 +5,7 @@
  *
  * Authors:
  *	Nyabsi <nyabsi@sovellus.cc>
+ *	YusufOzmen01 <yusufmarquina@gmail.com>
  */
 
 #include "lep.h"
@@ -525,7 +526,7 @@ void lep_start(void)
 		remap[i] = config_int(key, i);
 	}
 
-	schedule_start(s->variant, config_int("sensor_scheduling", 0) != 0);
+	schedule_start(s->variant, config_int("sensor_scheduling", 1) != 0);
 	schedule_beams_start(s->variant);
 	filter = config_int("lep_queue_filter", 1) != 0;
 	fpga_configure(s);
