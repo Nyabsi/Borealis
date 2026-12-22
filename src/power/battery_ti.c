@@ -702,13 +702,13 @@ bool battery_ti_shut_down(void)
 
 void battery_ti_console(int argc, char **argv)
 {
-	if (!s.on) {
+	if (!(s.on || s.gauge)) {
 		debug_log("BM disabled\n");
 		return;
 	}
 
 	if (argc >= 2) {
-		if (!strcmp(argv[1], "dpdm")) {
+		if (s.on && !strcmp(argv[1], "dpdm")) {
 			debug_log(
 				"BM: force D+/D- detection (note: you should do a 'usb stop' before using this command\n");
 			bq24_hiz(1);
@@ -721,21 +721,28 @@ void battery_ti_console(int argc, char **argv)
 			battery_ti_look();
 		}
 
-		if (!strcmp(argv[1], "disable-hiz")) {
+		if (s.on && !strcmp(argv[1], "disable-hiz")) {
 			bq24_hiz(1);
 			return;
 		}
 	}
 
-	debug_log("vbus:\n");
-	debug_log("\tstate:              %s\n", bq24_vbus_name(s.vbus));
-	debug_log("usb:\n");
-	debug_log("\tenumerated:         %s\n", s.usb_set_up ? "yes" : "no");
-	debug_log("\tpower good:         %s\n", s.power_good ? "yes" : "no");
-	debug_log("\tinput cur limit:    %d mA\n", s.limit_ma);
+	if (s.on) {
+		debug_log("vbus:\n");
+		debug_log("\tstate:              %s\n", bq24_vbus_name(s.vbus));
+		debug_log("usb:\n");
+		debug_log("\tenumerated:         %s\n",
+		          s.usb_set_up ? "yes" : "no");
+		debug_log("\tpower good:         %s\n",
+		          s.power_good ? "yes" : "no");
+		debug_log("\tinput cur limit:    %d mA\n", s.limit_ma);
+	}
+
 	debug_log("battery:\n");
 	debug_log("\tdetected:           %s\n", s.battery ? "yes" : "no");
-	debug_log("\tin termination:     %s\n", s.done ? "yes" : "no");
+	if (s.on)
+		debug_log("\tin termination:     %s\n", s.done ? "yes" : "no");
+
 	debug_log("\tstate of charge:    %d %%\n", s.percent);
 	debug_log("\tvoltage:            %d mV\n", s.mv);
 	debug_log("\taverage current:    %d mA\n", s.ma);
@@ -750,9 +757,14 @@ void battery_ti_console(int argc, char **argv)
 	debug_log("\tflags:              0x%04x\n", s.flags);
 	debug_log("\tcontrol status:     0x%04x\n", bq27_status());
 	debug_log("\tcycle_count:        0x%x\n", s.cycles);
-	debug_log("charger:\n");
-	debug_log("\tconnected:          %s\n", s.connected ? "yes" : "no");
-	debug_log("\tstate:              %s\n", bq24_charge_name(s.charging));
+	if (s.on) {
+		debug_log("charger:\n");
+		debug_log("\tconnected:          %s\n",
+		          s.connected ? "yes" : "no");
+		debug_log("\tstate:              %s\n",
+		          bq24_charge_name(s.charging));
+	}
+
 	bq27_print();
 }
 
