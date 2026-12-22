@@ -5,6 +5,7 @@
  *
  * Authors:
  *	Nyabsi <nyabsi@sovellus.cc>
+ *	YusufOzmen01 <yusufmarquina@gmail.com>
  */
 
 #include "battery_ti.h"
@@ -137,6 +138,8 @@ uint8_t battery_ti_percent(uint8_t *percent) /* 0 when done */
 		return 0x12;
 	if (!percent)
 		return 2;
+	if (!bq27_percent_known())
+		return 0x12;
 
 	*percent = (uint8_t)bq27_percent();
 	return 0;

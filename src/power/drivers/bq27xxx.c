@@ -5,6 +5,7 @@
  *
  * Authors:
  *	Nyabsi <nyabsi@sovellus.cc>
+ *	YusufOzmen01 <yusufmarquina@gmail.com>
  */
 
 #include "device.h"
@@ -60,8 +61,11 @@ enum {
 enum {
 	F_LOW = 0x02,
 	F_SETUP = 0x10,
-	F_FORGOT = 0x20 /* it had no power and lost its settings */
+	F_FORGOT = 0x20,  /* it had no power and lost its settings */
+	F_MEASURED = 0x80 /* it read the battery's resting voltage */
 };
+
+#define STARTED 0x80 /* in its status */
 
 /* registers for its settings, a block at a time */
 enum {
@@ -294,6 +298,27 @@ uint16_t bq27_firmware(void)
 uint8_t bq27_type(void)
 {
 	return g.chip ? g.chip->type : 0;
+}
+
+bool bq27_percent_known(void)
+{
+	static bool known;
+
+	if (g.chip != &bq27421)
+		return true;
+
+	uint16_t flags = bq27_flags();
+
+	if (!flags) /* it did not answer */
+		return false;
+
+	/* some never say started, and the voltage flag drops at rest */
+	if (flags & (F_FORGOT | F_SETUP))
+		known = false;
+	else if (!known)
+		known = (flags & F_MEASURED) || (bq27_status() & STARTED);
+
+	return known;
 }
 
 bool bq27_ok(void)

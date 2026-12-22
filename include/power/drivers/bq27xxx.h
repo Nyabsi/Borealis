@@ -5,6 +5,7 @@
  *
  * Authors:
  *	Nyabsi <nyabsi@sovellus.cc>
+ *	YusufOzmen01 <yusufmarquina@gmail.com>
  */
 
 #ifndef BQ27XXX_H
@@ -29,6 +30,7 @@ enum {
 
 bool bq27_start(void);
 bool bq27_ok(void);
+bool bq27_percent_known(void);
 void bq27_set_ok(bool ok);
 uint8_t bq27_type(void);
 uint8_t bq27_read(uint8_t reg, void *to, uint32_t n);
