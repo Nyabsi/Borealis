@@ -13,6 +13,7 @@
 #include "led_gpio.h"
 #include "led_lp5562.h"
 #include "ticks.h"
+#include <string.h>
 
 static const struct led_driver *const drivers[2] = { &led_pins, &led_lp5562 };
 static const struct led_place *list;
@@ -76,19 +77,18 @@ __attribute__((noinline, used)) void led_set(int8_t led, uint32_t first,
 	tick_cancel(sync, (uint32_t)led);
 	if (led < 0 || led >= count)
 		ASSERT_FAILED();
-	if (led_breathe_stop(led))
-		now[led] =
-			(struct led_show){ 0 }; /* mid-fade, not what was set */
+	if (led_breathe_stop(led)) /* mid-fade, not what was set */
+		memset(&now[led], 0, sizeof now[led]);
 	if (waiting[led]) {
 		tick_cancel(make_it_so, (uint32_t)led);
 		waiting[led] = false;
 	}
 
-	want[led] = (struct led_show){ with_white(first),
-	                               with_white(second),
-	                               period,
-	                               period != 0,
-	                               { 0 } };
+	memset(&want[led], 0, sizeof want[led]);
+	want[led].first = with_white(first);
+	want[led].second = with_white(second);
+	want[led].period = period;
+	want[led].status = period != 0;
 	if (same(&now[led], &want[led]))
 		return;
 	if (!delay) {
@@ -116,7 +116,7 @@ __attribute__((noinline, used)) void led_off_one(int8_t led)
 		waiting[led] = false;
 	}
 
-	now[led] = (struct led_show){ 0 };
+	memset(&now[led], 0, sizeof now[led]);
 	list[led].driver->off(led);
 }
 
@@ -145,7 +145,8 @@ __attribute__((noinline, used)) void led_init(const struct led_place *l,
 	count = n;
 
 	for (unsigned i = 0; i < LEDS; i++) {
-		want[i] = now[i] = (struct led_show){ 0 };
+		memset(&want[i], 0, sizeof want[i]);
+		memset(&now[i], 0, sizeof now[i]);
 		waiting[i] = false;
 	}
 

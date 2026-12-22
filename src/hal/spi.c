@@ -112,10 +112,12 @@ static bool begin(struct bus *b, const struct job *j)
 		for (; j->rx[i].data; i++) {
 			FAIL_IF(i >= 7);
 			FAIL_IF(j->rx[i].n > 0x100);
-			b->dummy[i] = (struct spi_part){ spi_ones, j->rx[i].n };
+			b->dummy[i].data = spi_ones;
+			b->dummy[i].n = j->rx[i].n;
 		}
 
-		b->dummy[i] = (struct spi_part){ 0, 0 };
+		b->dummy[i].data = 0;
+		b->dummy[i].n = 0;
 		b->tx = b->dummy;
 	}
 

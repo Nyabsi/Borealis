@@ -56,9 +56,12 @@ bool fpga_sleep(uint32_t time, uint32_t asleep)
 	o->words[1] = (uint16_t)(asleep >> 16);
 	o->words[2] = (uint16_t)asleep;
 	fpga_fix_order(o->words, 3);
-	o->parts[0] = (struct spi_part){ o->to, sizeof o->to };
-	o->parts[1] = (struct spi_part){ o->words, sizeof o->words };
-	o->parts[2] = (struct spi_part){ 0, 0 };
+	o->parts[0].data = o->to;
+	o->parts[0].n = sizeof o->to;
+	o->parts[1].data = o->words;
+	o->parts[1].n = sizeof o->words;
+	o->parts[2].data = 0;
+	o->parts[2].n = 0;
 	o->busy = true;
 
 	if (!spi_queue(SPI_FPGA, 0, o->parts, sent, o)) {

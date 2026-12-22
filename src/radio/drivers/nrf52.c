@@ -92,20 +92,27 @@ bool nrf52_send(uint8_t what, const void *data, uint32_t n)
 	if (!listening || !spi_lock(SPI_RADIO))
 		return false;
 	if (n) {
-		tx[1] = (struct spi_part){ data, n };
+		tx[1].data = data;
+		tx[1].n = n;
 		total = n + 1;
 	} else if (extra) {
-		tx[1] = (struct spi_part){ &none, 1 };
+		tx[1].data = &none;
+		tx[1].n = 1;
 		total = 2;
 	}
 
 	if (extra) {
-		rx[i++] = (struct spi_part){ &first, 1 };
+		rx[i].data = &first;
+		rx[i].n = 1;
+		i++;
 		total--;
 	}
 
-	rx[i++] = (struct spi_part){ in, total };
-	rx[i] = (struct spi_part){ 0, 0 };
+	rx[i].data = in;
+	rx[i].n = total;
+	i++;
+	rx[i].data = 0;
+	rx[i].n = 0;
 
 	do {
 		tries--;
@@ -143,11 +150,17 @@ __attribute__((noinline)) bool nrf52_receive(uint8_t *in)
 
 	if (!listening || !spi_lock(SPI_RADIO))
 		return false;
-	if (extra)
-		rx[i++] = (struct spi_part){ &first, 1 };
+	if (extra) {
+		rx[i].data = &first;
+		rx[i].n = 1;
+		i++;
+	}
 
-	rx[i++] = (struct spi_part){ in, NRF52_MOST };
-	rx[i] = (struct spi_part){ 0, 0 };
+	rx[i].data = in;
+	rx[i].n = NRF52_MOST;
+	i++;
+	rx[i].data = 0;
+	rx[i].n = 0;
 
 	do {
 		if (!spi_transfer(SPI_RADIO, rx, 0) || in[0] == 0xFD ||

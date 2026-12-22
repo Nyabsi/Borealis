@@ -141,26 +141,36 @@ bool trackpad_start(void)
 	tp.pad.found = &tp.found;
 	tp.pad.range_x = &tp.rx;
 	tp.pad.range_y = &tp.ry;
-	tp.lay = small ? (struct tp_lay){ 1, 2, 0, 0, tp_pattern, tp_pairs4,
-	                                  8, 4, 4, 1, 0 } :
-	                 (struct tp_lay){ 1, 2, 1, 1, tp_pattern, tp_pairs8,
-	                                  8, 8, 4, 2, 0 };
-	tp.ctx = (struct tp_ctx){ &tp_geo, small ? &tp_pins4 : &tp_pins8,
-	                          &tp.lay };
-	tp.ref = (struct tp_trk_ref){ small ? &tp_find4 : &tp_find8, &tp.trk };
-	tp.base = (struct tp_base){ .cols = 8,
-	                            .rows = small ? 4 : 8,
-	                            .ref = tp_kept,
-	                            .saved = tp_saved,
-	                            .out = tp_out,
-	                            .force = 1,
-	                            .rough_limit = 5000,
-	                            .rough_times = 50,
-	                            .neg_on = 1,
-	                            .neg_limit = -200,
-	                            .neg_cells = small ? 4 : 0x40 / 3,
-	                            .neg_times = 50,
-	                            .skip = small ? 0xE0E0E0E0u : 0 };
+	tp.lay.by_row = 1;
+	tp.lay.halve = 2;
+	tp.lay.flip = !small;
+	tp.lay.reverse = !small;
+	tp.lay.pattern = tp_pattern;
+	tp.lay.pairs = small ? tp_pairs4 : tp_pairs8;
+	tp.lay.n = 8;
+	tp.lay.d = small ? 4 : 8;
+	tp.lay.e = 4;
+	tp.lay.f = small ? 1 : 2;
+	tp.lay.frame = 0;
+	tp.ctx.geo = &tp_geo;
+	tp.ctx.pins = small ? &tp_pins4 : &tp_pins8;
+	tp.ctx.lay = &tp.lay;
+	tp.ref.cfg = small ? &tp_find4 : &tp_find8;
+	tp.ref.s = &tp.trk;
+	memset(&tp.base, 0, sizeof tp.base);
+	tp.base.cols = 8;
+	tp.base.rows = small ? 4 : 8;
+	tp.base.ref = tp_kept;
+	tp.base.saved = tp_saved;
+	tp.base.out = tp_out;
+	tp.base.force = 1;
+	tp.base.rough_limit = 5000;
+	tp.base.rough_times = 50;
+	tp.base.neg_on = 1;
+	tp.base.neg_limit = -200;
+	tp.base.neg_cells = small ? 4 : 0x40 / 3;
+	tp.base.neg_times = 50;
+	tp.base.skip = small ? 0xE0E0E0E0u : 0;
 	tp.rx = tp_ranges[r][0];
 	tp.ry = tp_ranges[r][1];
 	tp.rx.from = (uint16_t)config_int("trackpad_range_xmin", tp.rx.from);
@@ -177,7 +187,8 @@ bool trackpad_start(void)
 	tp.filters = 0xF;
 
 	for (int i = 0; i < 2; i++) {
-		tp.filter[i] = (struct tp_filter){ &tp.filters, &tp.block[i] };
+		tp.filter[i].on = &tp.filters;
+		tp.filter[i].b = &tp.block[i];
 		tp.pad.filter[i] = &tp.filter[i];
 	}
 
@@ -210,8 +221,11 @@ void trackpad_tick(void)
 		cirque_pack(&p->chip, tp.list[tp.giving][i], i ? 1 : 0);
 	}
 
-	q = (struct cirque_req){ tp.list[tp.giving][0], p->steps, 1, tp_done,
-	                         0 };
+	q.list = tp.list[tp.giving][0];
+	q.n = p->steps;
+	q.kind = 1;
+	q.done = tp_done;
+	q.arg = 0;
 	if (!cirque_send(tp.dev, &q))
 		return;
 

@@ -91,9 +91,12 @@ static bool cq_read(struct cq_dev *d, uint8_t reg, uint32_t n, uint8_t *to,
 	memset(to, 0xFB, n);
 	struct cq_slot *s = cq_next(d);
 	s->head[0] = (uint8_t)(reg << 1);
-	s->rx[0] = s->tx[0] = (struct spi_part){ s->head, 1 };
-	s->rx[1] = s->tx[1] = (struct spi_part){ to, n };
-	s->rx[2] = s->tx[2] = (struct spi_part){ 0, 0 };
+	s->rx[0].data = s->tx[0].data = s->head;
+	s->rx[0].n = s->tx[0].n = 1;
+	s->rx[1].data = s->tx[1].data = to;
+	s->rx[1].n = s->tx[1].n = n;
+	s->rx[2].data = s->tx[2].data = 0;
+	s->rx[2].n = s->tx[2].n = 0;
 
 	return cq_go(d, s, done, arg, isr);
 }
@@ -106,10 +109,14 @@ static bool cq_write(struct cq_dev *d, uint8_t reg, uint32_t n,
 
 	s->head[0] = 0xFF;
 	s->head[1] = (uint8_t)(reg << 1);
-	s->rx[0] = (struct spi_part){ 0, 0 };
-	s->tx[0] = (struct spi_part){ s->head, 2 };
-	s->tx[1] = (struct spi_part){ from, n };
-	s->tx[2] = (struct spi_part){ 0, 0 };
+	s->rx[0].data = 0;
+	s->rx[0].n = 0;
+	s->tx[0].data = s->head;
+	s->tx[0].n = 2;
+	s->tx[1].data = from;
+	s->tx[1].n = n;
+	s->tx[2].data = 0;
+	s->tx[2].n = 0;
 
 	return cq_go(d, s, done, arg, isr);
 }
@@ -122,10 +129,13 @@ static bool cq_both(struct cq_dev *d, uint8_t rreg, uint8_t wreg, uint32_t n,
 
 	s->head[0] = (uint8_t)(1 + (rreg << 1));
 	s->head[1] = (uint8_t)(wreg << 1);
-	s->rx[0] = s->tx[0] = (struct spi_part){ s->head, 2 };
-	s->rx[1] = (struct spi_part){ to, n };
-	s->tx[1] = (struct spi_part){ from, n };
-	s->rx[2] = s->tx[2] = (struct spi_part){ 0, 0 };
+	s->rx[0].data = s->tx[0].data = s->head;
+	s->rx[0].n = s->tx[0].n = 2;
+	s->rx[1].data = to;
+	s->tx[1].data = from;
+	s->rx[1].n = s->tx[1].n = n;
+	s->rx[2].data = s->tx[2].data = 0;
+	s->rx[2].n = s->tx[2].n = 0;
 
 	return cq_go(d, s, done, arg, isr);
 }

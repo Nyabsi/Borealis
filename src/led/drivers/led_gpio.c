@@ -12,6 +12,7 @@
 #include "pins.h"
 #include "ticks.h"
 #include "timer_manager.h"
+#include <string.h>
 
 static const struct led_place *pin_list;
 static bool blink_first; /* one for all the LEDs, and never reset */
@@ -106,7 +107,7 @@ static int pins_glow(int8_t led, const struct led_show *s)
 
 static int pins_off(int8_t led)
 {
-	shown[led] = (struct led_show){ 0 };
+	memset(&shown[led], 0, sizeof shown[led]);
 	pins_set(led, &shown[led]);
 
 	return 0;

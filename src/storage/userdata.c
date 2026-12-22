@@ -403,7 +403,9 @@ void userdata_life_start(void) /* find the newest record */
 		if (v.kind == 3)
 			life.now = v;
 		else { /* older forms of the record */
-			life.now = (struct lived){ 3, v.writes, v.seconds, 0 };
+			life.now.kind = 3;
+			life.now.writes = v.writes;
+			life.now.seconds = v.seconds;
 			life.now.crc = sum(&life.now);
 		}
 	}

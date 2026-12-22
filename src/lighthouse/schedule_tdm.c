@@ -169,8 +169,8 @@ static void plan(void)
 		if (schedule_order(&o))
 			n++;
 
-		o = (struct order){ next + 0x6B6C,
-		                    awake_after(past.next, count), 0 };
+		o.time = next + 0x6B6C;
+		o.awake = awake_after(past.next, count);
 		if (schedule_order(&o))
 			n++;
 

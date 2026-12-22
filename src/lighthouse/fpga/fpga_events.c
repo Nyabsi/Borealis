@@ -120,19 +120,27 @@ void fpga_events_read(bool demod_first)
 		busy = true;
 		length = RECORD * (fpga_multi ? AT_ONCE : 1);
 		FAIL_IF(length > sizeof buffer);
-		rx[0] = (struct spi_part){ buffer, length };
-		rx[1] = (struct spi_part){ 0, 0 };
+		rx[0].data = buffer;
+		rx[0].n = length;
+		rx[1].data = 0;
+		rx[1].n = 0;
 		ok = spi_queue(SPI_FPGA, rx, 0, events_read, 0);
 	} else if (d) {
 		busy = true;
 		length = HIT * (fpga_multi ? AT_ONCE : 1);
 		FAIL_IF(length > sizeof buffer);
-		tx[0] = (struct spi_part){ out, 2 };
-		tx[1] = (struct spi_part){ spi_ones, length };
-		tx[2] = (struct spi_part){ 0, 0 };
-		rx[0] = (struct spi_part){ in, 2 };
-		rx[1] = (struct spi_part){ buffer, length };
-		rx[2] = (struct spi_part){ 0, 0 };
+		tx[0].data = out;
+		tx[0].n = 2;
+		tx[1].data = spi_ones;
+		tx[1].n = length;
+		tx[2].data = 0;
+		tx[2].n = 0;
+		rx[0].data = in;
+		rx[0].n = 2;
+		rx[1].data = buffer;
+		rx[1].n = length;
+		rx[2].data = 0;
+		rx[2].n = 0;
 		ok = spi_queue(SPI_FPGA, rx, tx, demod_read, 0);
 	}
 

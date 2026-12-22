@@ -114,11 +114,12 @@ bool sweeps_seen(uint8_t base, uint32_t time, uint32_t period)
 
 	if (!s) {
 		s = place(time);
-		*s = (struct sweep){ .first = time,
-		                     .last = time,
-		                     .period = period,
-		                     .base = base,
-		                     .used = true };
+		memset(s, 0, sizeof *s);
+		s->first = time;
+		s->last = time;
+		s->period = period;
+		s->base = base;
+		s->used = true;
 		return false;
 	}
 

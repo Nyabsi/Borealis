@@ -182,7 +182,10 @@ static void pulse(uint64_t start, uint64_t end, uint8_t sensor, bool other)
 			flush_sync(false);
 	}
 
-	sync = (struct pulse){ start, width, sensor, 0 };
+	sync.time = start;
+	sync.width = width;
+	sync.sensor = sensor;
+	sync.channel = 0;
 }
 
 void lep_edges(uint64_t time, uint32_t bits, uint32_t mask, uint8_t other,
