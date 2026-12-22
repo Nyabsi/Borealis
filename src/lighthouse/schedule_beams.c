@@ -5,6 +5,7 @@
  *
  * Authors:
  *	Nyabsi <nyabsi@sovellus.cc>
+ *	YusufOzmen01 <yusufmarquina@gmail.com>
  */
 
 #include "schedule_beams.h"
@@ -19,7 +20,6 @@
 #include "imu.h"
 #include "lep.h"
 #include "light_watch.h"
-#include "schedule.h"
 #include "sob.h"
 #include "sweeps.h"
 #include "identity.h"
@@ -216,7 +216,7 @@ void schedule_beams_step(void)
 
 	bool can = (mode == BEAMS_TEST || fpga_can_sleep(sensor)) &&
 	           lep_sync_detecting() && !fpga_suspended() &&
-	           !imu_suspended() && !schedule_mode() && sob_steady();
+	           !imu_suspended() && sob_steady();
 	taskENTER_CRITICAL();
 
 	if (!running) {
