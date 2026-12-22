@@ -5,6 +5,7 @@
  *
  * Authors:
  *	Nyabsi <nyabsi@sovellus.cc>
+ *	YusufOzmen01 <yusufmarquina@gmail.com>
  */
 
 #include "schedule_tdm.h"
@@ -15,6 +16,7 @@
 
 #define ROUND (FPGA_SECOND / 30) /* four turns */
 #define BASE_TURN (FPGA_SECOND / 120)
+#define SYNC_WINDOW 0x11170
 
 static struct {
 	bool stalled, was_stalled, on;
@@ -112,9 +114,50 @@ static void round_keep(const struct cluster *c, bool start_again)
 	tdm.rounds++;
 }
 
+static uint32_t stations(const struct cluster *c)
+{
+	uint32_t n = 0;
+
+	for (int i = 0; i < 4; i++)
+		n += c->flash[i] && c->flash[i] - c->first <= SYNC_WINDOW;
+
+	return n;
+}
+
+static uint32_t station_count(void)
+{
+	uint32_t rounds[5] = { 0 }, i = past.oldest;
+
+	for (uint32_t n = 0; n < past.kept; n++, i = (i + 1) % 20)
+		rounds[stations(&past.round[i])]++;
+
+	if (rounds[4] >= 3)
+		return 4;
+
+	return rounds[3] + rounds[4] >= 3 ? 3 : 2;
+}
+
+static uint32_t awake_after(uint32_t i, uint32_t count)
+{
+	const struct cluster *c = &past.round[i];
+
+	if (count < 3)
+		return c->awake;
+
+	/* that sweep's last turn */
+	uint32_t back = 2 * count - 4;
+	const struct cluster *same = &past.round[(i + 20 - back) % 20];
+	uint32_t apart = (uint32_t)c->first - (uint32_t)same->first;
+
+	if (apart - back * BASE_TURN + 1000 < 2000)
+		return same->awake;
+
+	return 0xFFFFFFFF;
+}
+
 static void plan(void)
 {
-	uint32_t taken = 0;
+	uint32_t taken = 0, count = station_count();
 
 	while (past.to_do) {
 		const struct cluster *c = &past.round[past.next];
@@ -126,7 +169,8 @@ static void plan(void)
 		if (schedule_order(&o))
 			n++;
 
-		o = (struct order){ next + 0x6B6C, c->awake, 0 };
+		o = (struct order){ next + 0x6B6C,
+		                    awake_after(past.next, count), 0 };
 		if (schedule_order(&o))
 			n++;
 
@@ -218,7 +262,7 @@ void schedule_pulse(int64_t time, uint32_t width, uint8_t sensor)
 		schedule_start_over_at(time + FPGA_SECOND);
 	}
 
-	if (now.first + 0x11170 < time)
+	if (now.first + SYNC_WINDOW < time)
 		now.awake |= bit;
 }
 
