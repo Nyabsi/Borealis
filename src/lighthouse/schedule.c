@@ -5,6 +5,7 @@
  *
  * Authors:
  *	Nyabsi <nyabsi@sovellus.cc>
+ *	YusufOzmen01 <yusufmarquina@gmail.com>
  */
 
 #include "schedule.h"
@@ -17,8 +18,7 @@
 #include "imu.h"
 #include "lep.h"
 #include <string.h>
-#include "FreeRTOS.h"
-#include "queue.h"
+#include <compiler.h>
 #include "schedule_types.h"
 
 enum {
@@ -31,8 +31,51 @@ static uint8_t mode, asked, sensor;
 
 static bool capable;
 static uint16_t margin; /* how long before a flash the sensors have to be woken */
-static QueueHandle_t queue; /* orders for the FPGA */
-static int64_t valid_from;  /* nothing is scheduled before this time */
+static int64_t valid_from; /* nothing is scheduled before this time */
+
+#define ORDERS 8
+
+static struct item orders[ORDERS]; /* for the FPGA */
+static uint8_t oldest, held;
+
+static bool orders_put(const struct item *i, bool first)
+{
+	irqflags_t f = cpu_irq_save();
+	bool room = held < ORDERS;
+
+	if (room) {
+		if (first)
+			oldest = (oldest + ORDERS - 1) % ORDERS;
+
+		orders[(oldest + (first ? 0 : held)) % ORDERS] = *i;
+		held++;
+	}
+
+	cpu_irq_restore(f);
+	return room;
+}
+
+static bool orders_take(struct item *i)
+{
+	irqflags_t f = cpu_irq_save();
+	bool any = held;
+
+	if (any) {
+		*i = orders[oldest];
+		oldest = (oldest + 1) % ORDERS;
+		held--;
+	}
+
+	cpu_irq_restore(f);
+	return any;
+}
+
+static void orders_clear(void)
+{
+	irqflags_t f = cpu_irq_save();
+	held = 0;
+	cpu_irq_restore(f);
+}
 
 static struct motion motion[10];
 static uint32_t motion_at;
@@ -174,11 +217,11 @@ static bool active(void)
 
 bool schedule_order(const struct order *o)
 {
-	if (!queue || valid_from >= o->time)
+	if (valid_from >= o->time)
 		return false;
 
 	struct item i = { (uint16_t)((uint32_t)o->time >> 8), ~o->awake };
-	if (xQueueSend(queue, &i, 0) != pdTRUE)
+	if (!orders_put(&i, false))
 		return false;
 
 	stats_order(o);
@@ -189,21 +232,20 @@ bool schedule_order(const struct order *o)
 
 bool schedule_send(uint32_t most, bool forced)
 {
-	if (!queue)
-		return false;
 	if (!forced && !active()) {
-		xQueueReset(queue);
+		orders_clear();
 		return false;
 	}
 
 	for (uint32_t n = 0; n < most; n++) {
 		struct item i;
-		if (xQueuePeek(queue, &i, 0) != pdTRUE)
+		if (!orders_take(&i))
 			return false;
-		if (!fpga_sleep((uint32_t)i.time << 8, i.asleep))
-			return true;
 
-		xQueueReceive(queue, &i, 0);
+		if (!fpga_sleep((uint32_t)i.time << 8, i.asleep)) {
+			orders_put(&i, true);
+			return true;
+		}
 	}
 
 	return true;
@@ -211,14 +253,14 @@ bool schedule_send(uint32_t most, bool forced)
 
 bool schedule_waiting(void)
 {
-	return queue && uxQueueMessagesWaiting(queue);
+	return held;
 }
 
 void schedule_start_over_at(int64_t time)
 {
 	valid_from = time;
-	if (fpga_now() < time && queue)
-		xQueueReset(queue);
+	if (fpga_now() < time)
+		orders_clear();
 }
 
 void schedule_apply(uint32_t seconds, uint32_t awake)
@@ -226,7 +268,7 @@ void schedule_apply(uint32_t seconds, uint32_t awake)
 	struct order o = { fpga_now() + FPGA_MS, awake, 0 };
 
 	for (uint32_t n = 0; n < seconds * 10; n++) {
-		if (queue && !uxQueueSpacesAvailable(queue))
+		if (held == ORDERS)
 			schedule_send(8, true);
 
 		o.time += 100 * FPGA_MS;
@@ -251,9 +293,7 @@ void schedule_set(uint8_t wanted)
 		wanted = 0;
 	if (capable) {
 		if (!mode && wanted) {
-			if (queue)
-				xQueueReset(queue);
-
+			orders_clear();
 			schedule_tdm_reset();
 			stats_reset();
 		}
@@ -291,9 +331,6 @@ void schedule_start(uint8_t sensor_type, bool wanted)
 		{ 1, 2400, 2400 }, { 1, 528, 2928 },  { 0, 0, 0 },
 	};
 
-	static StaticQueue_t q;
-	static uint8_t space[8 * sizeof(struct item)];
-
 	if (sensor_type >= 12)
 		sensor_type = 0;
 
@@ -311,7 +348,6 @@ void schedule_start(uint8_t sensor_type, bool wanted)
 	                 types[sensor_type].b;
 	schedule_set(wanted ? MODE_ON : MODE_OFF);
 	valid_from = fpga_now() + 10 * FPGA_SECOND;
-	queue = xQueueCreateStatic(8, sizeof(struct item), space, &q);
 	schedule_tdm_reset();
 	stats_reset();
 	motion_at = 0;

@@ -5,6 +5,7 @@
  *
  * Authors:
  *	Nyabsi <nyabsi@sovellus.cc>
+ *	YusufOzmen01 <yusufmarquina@gmail.com>
  */
 
 #include "fpga.h"
@@ -211,7 +212,15 @@ void fpga_step(void)
 
 void fpga_nudge(void)
 {
-	if (task)
+	BaseType_t wake = pdFALSE;
+
+	if (!task)
+		return;
+
+	if (__get_IPSR()) {
+		xTaskNotifyFromISR(task, N_SCHEDULE, eSetBits, &wake);
+		portYIELD_FROM_ISR(wake);
+	} else
 		xTaskNotify(task, N_SCHEDULE, eSetBits);
 }
 
