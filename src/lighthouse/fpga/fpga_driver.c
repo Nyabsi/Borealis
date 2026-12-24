@@ -110,6 +110,11 @@ bool fpga_answers(void)
 	       !fpga_reg_read(FR_VERSION, &v, 1) || v == version;
 }
 
+bool fpga_identified(void)
+{
+	return identified;
+}
+
 static bool identify(void)
 {
 	uint16_t v[6] = { 0 };
