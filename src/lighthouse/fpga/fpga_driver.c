@@ -26,6 +26,7 @@ enum {
 /* multi means it sends 20 records at a time */
 bool fpga_loaded, fpga_multi, fpga_demod;
 static bool swaps, version_known;
+static bool identified;
 static uint8_t protocol;
 static uint16_t version = VERSION_UNKNOWN;
 
@@ -105,8 +106,8 @@ uint16_t fpga_version(void)
 bool fpga_answers(void)
 {
 	uint16_t v;
-	return !fpga_loaded || !fpga_reg_read(FR_VERSION, &v, 1) ||
-	       v == version;
+	return !fpga_loaded || !identified ||
+	       !fpga_reg_read(FR_VERSION, &v, 1) || v == version;
 }
 
 static bool identify(void)
@@ -148,6 +149,7 @@ static bool identify(void)
 		}
 	}
 
+	identified = ok && version_known && protocol == PAYLOAD_FLAGS;
 	if (ok && protocol == PAYLOAD_FLAGS)
 		return true;
 	if (ok) {
