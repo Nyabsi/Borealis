@@ -8,7 +8,7 @@ An open source application firmware for Atmel ATSAMG55 Processor.
 > Thanks, Valve <3
 
 > [!NOTE]
-> Some of the functionality of Borealis relies on Aurora which is separate project. You can download as such pre-built [here](https://github.com/Nyabsi/Borealis/releases/tag/v0.0.1-fpga) for now, the release will be released at separate time in near future.
+> Some of the functionality of Borealis relies on Aurora (**POWER SAVING WILL NOT WORK WITHOUT Aurora**) which is separate project. You can download as such pre-built [here](https://github.com/Nyabsi/Borealis/releases/tag/v0.0.1-fpga) for now, the release will be released at separate time in near future.
 
 ## Installing
  
@@ -17,7 +17,7 @@ The recommended way to install Borealis is with EOZ Toolbox. To install it manua
 ## Supported devices
 
 > [!CAUTION]
-> Only the devices marked as tested are guaranteed to work. Other devices are not, devices specifically not mentioned in the list i.e., Vive Tracker (1.0) or Vive Controller (1.0) are ***NOT** supported and will not work.
+> Only the devices marked as tested are guaranteed to work. Other devices are not, devices specifically not mentioned in the list i.e., Vive Tracker (1.0) or Vive Controller (1.0) are **NOT** supported and will not work.
 
 | Product | Maker | Type | Tested |
 | --- | --- | --- | :---: |
