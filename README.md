@@ -11,7 +11,7 @@ An open source application firmware for Atmel ATSAMG55 Processor.
 > Thanks, Valve <3
 
 > [!NOTE]
-> Borealis has sister project, Aurora. It is required for some features, including power saving. Tt will be released once Borealis is out of technical preview. For now, you need to download a pre-built version of Aurora from [here](https://github.com/Nyabsi/Borealis/releases/tag/v0.0.1-fpga) to use all of Borealis's functionality.
+> Borealis has sister project, Aurora. It is required for some features, including power saving. It will be released once Borealis is out of technical preview. For now, you need to download a pre-built version of Aurora from [here](https://github.com/Nyabsi/Borealis/releases/tag/v0.0.1-fpga) to use all of Borealis's functionality.
 
 ## Wiki
  
