@@ -7,6 +7,9 @@ An open source application firmware for Atmel ATSAMG55 Processor.
 
 > Thanks, Valve <3
 
+> [!NOTE]
+> Some of the functionality of Borealis relies on Aurora which is separate project. You can download as such pre-built [here](https://github.com/Nyabsi/Borealis/releases/tag/v0.0.1-fpga) for now, the release will be released at separate time in near future.
+
 ## Installing
  
 The recommended way to install Borealis is with EOZ Toolbox. To install it manually instead, see [Flashing](#flashing).
@@ -14,7 +17,7 @@ The recommended way to install Borealis is with EOZ Toolbox. To install it manua
 ## Supported devices
 
 > [!CAUTION]
-> Only the Tundra Tracker, the VIVE Tracker (2018), the VIVE Tracker 3.0 and the Index Controller have been tested. Other devices are not guaranteed to behave correctly, especially HMDs. Running this on HMDs like the Bigscreen Beyond 2e is not recommended.
+> Only the devices marked as tested are guaranteed to work. Other devices are not, devices specifically not mentioned in the list i.e., Vive Tracker (1.0) or Vive Controller (1.0) are ***NOT** supported and will not work.
 
 | Product | Maker | Type | Tested |
 | --- | --- | --- | :---: |
@@ -97,6 +100,10 @@ The development environment is a container. You need Linux (or WSL2 on Windows) 
    ```
 
 5. Wait for "Successfully updated firmware". The tracker restarts on its own.
+
+
+> [!TIP]
+> If you're attempting to flash Aurora, set the target to `ice40` instead of `application`
 
 ## License
 
