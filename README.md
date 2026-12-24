@@ -25,9 +25,6 @@ Look at the [Borealis Wiki](https://github.com/Nyabsi/Borealis/wiki) for further
 | Product | Maker | Type | Tested |
 | --- | --- | --- | :---: |
 | Tundra Tracker | Tundra Labs | Tracker | ✅ |
-| eteeTracker SteamVR | TG0 | Tracker | ❌ |
-| FlipVR | Shiftall | Controller | ❌ |
-| GripVR | Shiftall | Controller | ❌ |
 | VIVE Tracker (2018) | HTC | Tracker | ✅ |
 | VIVE Tracker 3.0 | HTC | Tracker | ✅ |
 | VIVE Controller (2018) | HTC | Controller | ❌ |
