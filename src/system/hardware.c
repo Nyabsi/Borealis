@@ -66,8 +66,8 @@ void __attribute__((noinline)) hardware_init(void)
 {
 	pmc_enable_periph_clk(ID_PIOA);
 	pmc_enable_periph_clk(ID_PIOB);
-	clock_init_first();
 	identity_read(); /* board_init() needs the hardware ID */
+	clock_init_first();
 	/* leave before any pin is driven when the image is for another board */
 	if (!BOARD_ACCEPTS(identity_hwid()))
 		reset_to_bootloader();
