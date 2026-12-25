@@ -249,7 +249,7 @@ void lep_set_reports(uint8_t v)
 static uint8_t name(uint8_t sensor)
 {
 #ifdef BOARD_REMAP_AT_INTAKE
-	return sensor < 32 ? sensor : 0;
+	return sensor;
 #else
 	return sensor < 32 ? remap[sensor] : 0;
 #endif
