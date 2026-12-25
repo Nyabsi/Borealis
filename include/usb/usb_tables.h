@@ -10,6 +10,7 @@
 #ifndef USB_TABLES_H
 #define USB_TABLES_H
 
+#include "board_def.h"
 #include "usb_protocol.h"
 #include "usb_protocol_hid.h"
 
@@ -97,8 +98,10 @@ UDC_DESC_STORAGE const uint8_t report_imu[] = {
 	REPORT_FEATURE(0x08, 8),  /* SPI flash size, SET where to start */
 	REPORT_FEATURE(0x09, 63), /* SPI flash, read or write the next piece */
 	REPORT_FEATURE(0x06, 1),  /* pair the radio */
-	REPORT_FEATURE(0x0B, 3),  /* read an FPGA register */
-	REPORT_FEATURE(0x0A, 3),  /* write an FPGA register */
+#ifndef BOARD_USB_REPORTS_INDEX
+	REPORT_FEATURE(0x0B, 3), /* read an FPGA register */
+	REPORT_FEATURE(0x0A, 3), /* write an FPGA register */
+#endif
 	REPORT_FEATURE(0x0C, 1),  /* FPGA sync input */
 	REPORT_FEATURE(0x0D, 1),  /* sensor scheduling */
 	REPORT_FEATURE(0x13, 63), /* as 0x05, longer */
@@ -110,6 +113,9 @@ UDC_DESC_STORAGE const uint8_t report_imu[] = {
 	REPORT_FEATURE(0x10, 2),  /* stored settings start */
 	REPORT_FEATURE(0x11, 63), /* stored settings next piece */
 	REPORT_FEATURE(0x12, 1),  /* debug interface on or off */
+#ifdef BOARD_USB_REPORTS_INDEX
+	REPORT_FEATURE(0x16, 1),
+#else
 	REPORT_FEATURE(0x25, 2),
 	REPORT_FEATURE(0x30, 4),
 	REPORT_FEATURE(0x31, 16),
@@ -117,12 +123,15 @@ UDC_DESC_STORAGE const uint8_t report_imu[] = {
 	REPORT_FEATURE(0x17, 1),
 	REPORT_FEATURE(0x18, 17),
 	REPORT_FEATURE(0x19, 63),
-	REPORT_FEATURE(0x16, 3),  /* restart, bootloader, restart parts */
+	REPORT_FEATURE(0x16, 3), /* restart, bootloader, restart parts */
+#endif
 	REPORT_FEATURE(0x20, 64), /* fixed answer */
 	REPORT_FEATURE(0x21, 63), /* read kept text, SET types a command */
 	REPORT_FEATURE(0x22, 63), /* how much kept text, SET rewinds */
 	REPORT_FEATURE(0x24, 61), /* event log next records, SET rewinds */
+#ifdef BOARD_MAPPED
 	REPORT_FEATURE(0x23, 63), /* a controller's second processor */
+#endif
 
 	REPORTS_END,
 };
@@ -177,8 +186,10 @@ UDC_DESC_STORAGE const uint8_t report_imu_debug[] = {
 	REPORT_FEATURE(0x08, 8),
 	REPORT_FEATURE(0x09, 63),
 	REPORT_FEATURE(0x06, 1),
+#ifndef BOARD_USB_REPORTS_INDEX
 	REPORT_FEATURE(0x0B, 3),
 	REPORT_FEATURE(0x0A, 3),
+#endif
 	REPORT_FEATURE(0x0C, 1),
 	REPORT_FEATURE(0x0D, 1),
 	REPORT_FEATURE(0x13, 63),
@@ -187,6 +198,10 @@ UDC_DESC_STORAGE const uint8_t report_imu_debug[] = {
 	REPORT_FEATURE(0x10, 2),
 	REPORT_FEATURE(0x11, 63),
 	REPORT_FEATURE(0x15, 62),
+#ifdef BOARD_USB_REPORTS_INDEX
+	REPORT_FEATURE(0x12, 1),
+	REPORT_FEATURE(0x16, 1),
+#else
 	REPORT_FEATURE(0x25, 2),
 	REPORT_FEATURE(0x12, 1),
 	REPORT_FEATURE(0x30, 4),
@@ -196,11 +211,14 @@ UDC_DESC_STORAGE const uint8_t report_imu_debug[] = {
 	REPORT_FEATURE(0x17, 1),
 	REPORT_FEATURE(0x18, 17),
 	REPORT_FEATURE(0x19, 63),
+#endif
 	REPORT_FEATURE(0x20, 64),
 	REPORT_FEATURE(0x21, 63),
 	REPORT_FEATURE(0x22, 63),
 	REPORT_FEATURE(0x24, 61),
+#ifdef BOARD_MAPPED
 	REPORT_FEATURE(0x23, 63),
+#endif
 
 	REPORTS_END,
 };
