@@ -9,6 +9,7 @@
 
 #include "watchman_task.h"
 #include "hardware.h"
+#include "led.h"
 #include "battery.h"
 #include "clock.h"
 #include "config.h"
@@ -48,6 +49,7 @@ static void watchman_task(void *arg)
 		haptics_song(SONG_ON);
 
 	fpga_start();
+	led_drivers_start();
 	ticks_start();
 	led_changed(); /* the LED needs the ticks */
 	led_poll();

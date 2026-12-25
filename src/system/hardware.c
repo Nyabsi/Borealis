@@ -76,5 +76,4 @@ void __attribute__((noinline)) hardware_init(void)
 	regions_start();
 	stored_config_start();
 	config_load();
-	led_drivers_start();
 }
