@@ -9,6 +9,7 @@
  */
 
 #include "battery_ti.h"
+#include "board_def.h"
 #include "battery_ti_task.h"
 #include "battery.h"
 #include "bq24297.h"
@@ -84,6 +85,7 @@ static QueueHandle_t events;
 static int16_t limit_said;
 static uint16_t percent_said;
 static bool started, usb_ready;
+static volatile bool set_up;
 
 bool battery_ti_on(void)
 {
@@ -643,7 +645,10 @@ void battery_ti_usb_ready(void)
 
 void battery_ti_begin(void)
 {
-	if (battery_ti_setup() && usb_ready)
+	bool failed = battery_ti_setup();
+
+	set_up = true;
+	if (failed && usb_ready)
 		usb_start_if_pc();
 
 	battery_ti_sync();
@@ -678,6 +683,11 @@ void battery_ti_start(void)
 
 	battery_ti_task_start();
 	started = true;
+
+#ifdef BOARD_BATTERY_START_WAITS
+	while (!set_up)
+		vTaskDelay(1);
+#endif
 }
 
 bool battery_ti_started(void)

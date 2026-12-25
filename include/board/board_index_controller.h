@@ -24,6 +24,7 @@
 
 #define BOARD_CRITICAL_CUT_OFF
 #define BOARD_OTG_OFF_AT_RESET
+#define BOARD_BATTERY_START_WAITS
 
 /* the console */
 #define BOARD_UART USART0
