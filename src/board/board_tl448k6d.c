@@ -34,6 +34,9 @@ __attribute__((used, retain, noinline)) void board_name_from_hwid(uint32_t hwid)
 		product = "ManusVR Pro Tracker";
 		config_set("system_led_index", 2);
 		config_set("no_route_timeout_sec", 600000);
+		config_set("led_color_green", 0xFF);
+		config_set("led_color_orange", 0xFF);
+		config_set("led_color_white", 0xFF);
 		break;
 	case JVC_KENWOOD:
 		product = "JVC Kenwood HMD";
@@ -65,12 +68,11 @@ __attribute__((used, retain, noinline)) void board_hwid_settings(uint32_t hwid)
 {
 	if (hwid >> 24 == MANUS) {
 		config_set("battery_manager", 0);
-		config_set("system_led_index", 1);
 	} else if (hwid >> 24 == TUNDRA_TRACKER) {
 		config_set("beam_scheduling", BEAMS_ON);
 		config_set("batt_percentage_auto_off", 0);
 	}
 
-	if (((hwid >> 8) & 0xFF) == 0)
+	if (((hwid >> 8) & 0xFF) == 0 && hwid >> 24 != MANUS)
 		config_set("system_led_index", 1);
 }
