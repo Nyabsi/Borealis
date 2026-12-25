@@ -52,6 +52,7 @@
 #define BOARD_SPI2_Handler FLEXCOM5_Handler
 
 #define BOARD_IMU_DRIVERS &imu_invensense
+#define BOARD_REMAP_AT_INTAKE 1
 
 /* clang-format off */
 
