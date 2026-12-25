@@ -72,7 +72,4 @@ __attribute__((used, retain, noinline)) void board_hwid_settings(uint32_t hwid)
 		config_set("beam_scheduling", BEAMS_ON);
 		config_set("batt_percentage_auto_off", 0);
 	}
-
-	if (((hwid >> 8) & 0xFF) == 0 && hwid >> 24 != MANUS)
-		config_set("system_led_index", 1);
 }
