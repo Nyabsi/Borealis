@@ -151,7 +151,7 @@
         { PIN_BUTTON, BUTTON_PAIR },   \
         { 8, BUTTON_PAIR_WITH },
 
-#define BOARD_ADC { 4, 4, 0x0A, 42, 1000 },
+#define BOARD_ADC { 4, 4, 0x0A, 42, 2000 },
 
 #define BOARD_TIMERS { 1, 5, PIN_NONE, 40, 0 },
 
@@ -196,6 +196,11 @@
         { "use_bq72xxx_ext_ts", FLAG, 1, 0 },                  \
         { "haptics", FLAG, 1, 0 },                             \
         { "trackpad", FLAG, 1, 0 },                            \
+        { "trackpad_swap_xy", FLAG, 1, 0 },                    \
+        { "trackpad_range_xmin", NUMBER, 370, 0 },             \
+        { "trackpad_range_xmax", NUMBER, 1870, 0 },            \
+        { "trackpad_range_ymin", NUMBER, 1980, 0 },            \
+        { "trackpad_range_ymax", NUMBER, 420, 0 },             \
         { "trigger", FLAG, 1, 0 },                             \
         { "trigger_field_min", NUMBER, 650, 0 },               \
         { "trigger_field_max", NUMBER, 1300, 0 },              \
