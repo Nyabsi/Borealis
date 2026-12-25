@@ -56,7 +56,7 @@ static void watchman_task(void *arg)
 	led_poll();
 
 	if (!usb_power() && !haptics_started()) {
-		vTaskDelay(1);
+		vTaskDelay(1 + 1);
 		haptics_song(SONG_ON);
 	}
 

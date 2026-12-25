@@ -193,9 +193,9 @@ static int rate_set(uint32_t hz)
 
 	bits_set(GYR_CONF, g | NORMAL_FILTER);
 	command(CMD, ACCEL_NORMAL);
-	vTaskDelay(4);
+	vTaskDelay(4 + 1);
 	int r = command(CMD, GYRO_NORMAL);
-	vTaskDelay(4);
+	vTaskDelay(4 + 1);
 
 	return r;
 }
@@ -298,9 +298,9 @@ static int one(void)
 static int sleep_set(bool on)
 {
 	command(CMD, on ? ACCEL_SUSPEND : ACCEL_NORMAL);
-	vTaskDelay(4);
+	vTaskDelay(4 + 1);
 	int r = command(CMD, on ? GYRO_SUSPEND : GYRO_NORMAL);
-	vTaskDelay(4);
+	vTaskDelay(4 + 1);
 
 	return r;
 }
@@ -309,7 +309,7 @@ static int reset(void)
 {
 	reg_read(SPI_MODE);
 	int r = command(CMD, RESET);
-	vTaskDelay(100);
+	vTaskDelay(100 + 1);
 	reg_read(SPI_MODE);
 
 	return r;

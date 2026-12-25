@@ -442,7 +442,7 @@ static uint32_t apply_gauge_firmware(void)
 		return 8;
 
 	battery_ti_stop();
-	vTaskDelay(200);
+	vTaskDelay(200 + 1);
 	bq27_set_ok(true);
 	region_get(R_SCRATCHPAD, &s);
 	const uint8_t *start = (const uint8_t *)s.addr, *at = start;

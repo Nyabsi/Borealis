@@ -472,7 +472,7 @@ bool mapped_update_piece(const uint8_t *data, uint32_t n)
 	tx[3] = (uint8_t)n;
 	memcpy(tx + 4, data, n);
 	exchange(n + 4);
-	vTaskDelay(1);
+	vTaskDelay(1 + 1);
 
 	for (int i = 0; i < PIECE_TRIES; i++) {
 		exchange(n + 4);
@@ -532,7 +532,7 @@ bool mapped_update_finish(uint32_t check)
 uint32_t mapped_update_run(void)
 {
 	debug_log("MI DFU: Loading\n");
-	vTaskDelay(10);
+	vTaskDelay(10 + 1);
 	mi.updating = false;
 
 	if (mi.stopped || mi.busy)

@@ -195,9 +195,9 @@ static uint32_t begin(struct device *d)
 
 	creset(1);
 	reset(1);
-	vTaskDelay(1);
+	vTaskDelay(1 + 1);
 	creset(0);
-	vTaskDelay(2);
+	vTaskDelay(2 + 1);
 
 	for (;;) {
 		if (taken == 1) {

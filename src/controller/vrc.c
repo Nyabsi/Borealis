@@ -451,7 +451,7 @@ static void __attribute__((noinline)) command(const uint8_t *m, bool radio)
 	}
 	case VRC_RESTART:
 		radio_restarting();
-		vTaskDelay(100);
+		vTaskDelay(100 + 1);
 		memcpy(&v, m + 2, 4);
 		if (m[1] == 4 && v == BOOTLOADER_MARK)
 			reset_to_bootloader();

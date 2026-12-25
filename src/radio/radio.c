@@ -290,7 +290,7 @@ void radio_sleep(void)
 		pin_irq_off(PIN_RADIO);
 	}
 
-	vTaskDelay(1);
+	vTaskDelay(1 + 1);
 }
 
 uint32_t radio_ask_version(void)
@@ -548,7 +548,7 @@ static bool start(void)
 	uint8_t on = 1;
 
 	radio_reset();
-	vTaskDelay(100);
+	vTaskDelay(100 + 1);
 
 	if (!version) {
 		radio_ask_version();
@@ -590,9 +590,9 @@ static bool start(void)
 	uint8_t on = 1;
 
 	radio_reset();
-	vTaskDelay(100);
+	vTaskDelay(100 + 1);
 	nrf52_send(NRF_SET_EXTRA, &on, 1);
-	vTaskDelay(1);
+	vTaskDelay(1 + 1);
 	radio_receive();
 	version = id[0] = id[1] = max_report = 0;
 
