@@ -1334,6 +1334,11 @@ bool capsense_start(void)
 	return true;
 }
 
+void capsense_save(void)
+{
+	cs.save_baseline = true;
+}
+
 void capsense_command(const char *what)
 {
 	if (!strcmp(what, "debug"))

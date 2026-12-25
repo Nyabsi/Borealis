@@ -57,7 +57,8 @@ enum {
 	VRC_RADIO_ID = 0xA1,
 	VRC_PAD_CALIBRATE = 0xA7,
 	VRC_FORGET = 0xAF,
-	VRC_RADIO_SETTING = 0xB0
+	VRC_RADIO_SETTING = 0xB0,
+	VRC_FINGERS_SAVE = 0xB2
 };
 
 /* VRC_SET and VRC_GET */
@@ -471,6 +472,11 @@ static void __attribute__((noinline)) command(const uint8_t *m, bool radio)
 		if (m[1] == 0x18)
 			radio_setting(m + 2);
 		break;
+#ifdef BOARD_CAPSENSE
+	case VRC_FINGERS_SAVE:
+		capsense_save();
+		break;
+#endif
 	default:
 		debug_log("VRC: bad set %d (%d bytes)\n", m[0], m[1]);
 	}
