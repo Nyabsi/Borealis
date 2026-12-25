@@ -97,6 +97,12 @@ enum {
 };
 
 #define IDENTIFY_US 500 /* a haptic pulse this long also blinks the LED */
+
+#ifdef BOARD_MAPPED
+#define ATTRIBUTE_0C 0x0201
+#else
+#define ATTRIBUTE_0C 0x0200
+#endif
 #define PRIORITY_USUAL 0xF0
 
 static QueueHandle_t queue;
@@ -345,7 +351,7 @@ static void __attribute__((noinline)) command(const uint8_t *m, bool radio)
 		w = attribute(w, A_HARDWARE, identity_hwid());
 		w = attribute(w, A_SERIAL, identity_serial_number());
 		w = attribute(w, A_RADIO_VERSION, radio_ask_version());
-		w = attribute(w, 0x0C, 0x0201);
+		w = attribute(w, 0x0C, ATTRIBUTE_0C);
 		w = attribute(w, A_BOOTLOADER,
 		              persist_get(P_BOOTLOADER_VERSION));
 
