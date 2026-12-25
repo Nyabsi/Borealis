@@ -33,7 +33,7 @@ __attribute__((used, retain, noinline)) void board_name_from_hwid(uint32_t hwid)
 	case MANUS:
 		product = "ManusVR Pro Tracker";
 		config_set("system_led_index", 2);
-		config_set("no_route_timeout_sec", 600000);
+		config_set("no_route_timeout_sec", 604800);
 		config_set("led_color_green", 0xFF);
 		config_set("led_color_orange", 0xFF);
 		config_set("led_color_white", 0xFF);
