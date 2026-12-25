@@ -43,6 +43,10 @@
 
 #define NONE 0xFF
 
+#ifndef BOARD_SOFT_OFF_AGAIN_MS
+#define BOARD_SOFT_OFF_AGAIN_MS 750
+#endif
+
 static volatile uint8_t state = POWER_INIT;
 static uint8_t wanted = NONE;
 static uint32_t off_ms, on_ms, route_s;
@@ -317,7 +321,7 @@ static void shut_down(void)
 		battery_disconnect();
 	} else if (!forced && !said && cable != 0xFF && !pin_is_active(cable) &&
 	           silego_off()) {
-		tick_after(silego_again, 750, false, 0);
+		tick_after(silego_again, BOARD_SOFT_OFF_AGAIN_MS, false, 0);
 		wait = 20000;
 	} else if (battery_ti_shut_down())
 		wait = 500;

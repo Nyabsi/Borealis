@@ -19,6 +19,8 @@
 /* a 32 kHz crystal */
 #define BOARD_SLCK_BYPASS 0
 
+#define BOARD_SOFT_OFF_AGAIN_MS 500
+
 /* the console */
 #define BOARD_UART USART0
 #define BOARD_UART_FLEXCOM FLEXCOM0
