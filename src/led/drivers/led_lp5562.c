@@ -9,6 +9,7 @@
 
 #include "led_lp5562.h"
 #include "config.h"
+#include "debug.h"
 #include "fault.h"
 #include "i2c.h"
 #include "led.h"
@@ -370,6 +371,9 @@ static bool chip_start(int8_t led) /* reset, enable, its own clock, dark */
 		}
 	}
 
+	if (!ok)
+		debug_log("LED: lp5562 led error\n");
+
 	return ok;
 }
 
@@ -418,6 +422,7 @@ static int start(const struct led_place *l, uint8_t n)
 
 		if (lp[i].chip != l[i].at[0]) {
 			lp[i].chip = l[i].at[0];
+			vTaskDelay(3); /* it answers 1 ms after its supply */
 			chip_start((int8_t)i);
 		}
 
