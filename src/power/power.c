@@ -305,7 +305,7 @@ static void shut_down(void)
 	tick_cancel(silego_again, 0);
 
 	for (uint8_t n = 9; !haptics_idle();) {
-		vTaskDelay(50);
+		vTaskDelay(50 + 1);
 		if (n-- == 0)
 			break;
 	}
@@ -315,7 +315,7 @@ static void shut_down(void)
 
 	if (battery.charger) {
 		while (power_button_pressed())
-			vTaskDelay(100);
+			vTaskDelay(100 + 1);
 
 		debug_log("MP2667: shutting down\n");
 		battery_disconnect();
