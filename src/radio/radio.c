@@ -21,6 +21,7 @@
 #include "debug.h"
 #include "eventlog.h"
 #include "haptics.h"
+#include "identity.h"
 #include "led.h"
 #include "mapped.h"
 #include "pins.h"
@@ -37,6 +38,10 @@
 
 enum {
 	CS = 15
+};
+
+enum {
+	KNUCKLES = 0x11
 };
 
 static bool enabled;
@@ -428,7 +433,9 @@ void radio_received(const uint8_t *m, uint32_t n)
 		}
 		break;
 	case NRF_DISCONNECT:
-		debug_log("RF: disconnect\n");
+		if (identity_hwid() >> 24 != KNUCKLES)
+			debug_log("RF: disconnect\n");
+
 		waiting = false;
 
 		if (connected) {
