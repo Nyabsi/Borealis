@@ -145,6 +145,8 @@ static void pulse(uint64_t start, uint64_t end, uint8_t sensor, bool other)
 
 	if (sensor >= 32)
 		return;
+
+	uint8_t wire = sensor;
 #ifdef BOARD_REMAP_AT_INTAKE
 	sensor = remap[sensor];
 #endif
@@ -158,7 +160,7 @@ static void pulse(uint64_t start, uint64_t end, uint8_t sensor, bool other)
 		return;
 	}
 
-	schedule_pulse((int64_t)start, width, sensor);
+	schedule_pulse((int64_t)start, width, wire);
 	if (width < 30) {
 		add(start, width, sensor, INVALID);
 		return;
