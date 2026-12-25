@@ -221,6 +221,8 @@ static void __attribute__((noinline)) send_state(void)
 	if (msg_route() == ROUTE_NONE)
 		return;
 
+	capsense_tick();
+
 	uint32_t pressed = buttons();
 	due = urgent = false;
 	got = 0;

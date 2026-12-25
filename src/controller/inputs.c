@@ -546,7 +546,6 @@ uint8_t inputs_report(uint32_t pressed, bool anyway, uint8_t *r)
 
 void inputs_tick(void)
 {
-	capsense_tick();
 	trackpad_tick();
 
 	if (has_trigger)
