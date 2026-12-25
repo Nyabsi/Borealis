@@ -22,6 +22,7 @@
 #include "crc.h"
 #include "fpga.h"
 #include "mapped.h"
+#include "power_task.h"
 #include "radio.h"
 #include "radio_update.h"
 #include "recovery.h"
@@ -661,9 +662,9 @@ void update_apply(void)
 	}
 
 	tries_set(n + 1);
-	debug_log("PM: disable\n");
+	power_task_disable();
 	uint32_t r = t->apply();
-	debug_log("PM: enable\n");
+	power_task_enable();
 
 	if (!r) {
 		debug_log("LWU: update applied\n");

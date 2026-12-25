@@ -14,5 +14,7 @@
 #include "task.h"
 
 TaskHandle_t power_task_start(void);
+void power_task_disable(void);
+void power_task_enable(void);
 
 #endif
