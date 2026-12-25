@@ -276,7 +276,7 @@ static bool silego_off(void)
 	pin_set_mode(pin, 0x28);
 	pin_set_dir(pin, true);
 	pin_set_active(pin, false);
-	vTaskDelay(1);
+	vTaskDelay(1 + 1);
 	pin_set_active(pin, true);
 
 	return true;
@@ -311,7 +311,7 @@ static void shut_down(void)
 	}
 
 	haptics_shutdown();
-	vTaskDelay(50);
+	vTaskDelay(50 + 1);
 
 	if (battery.charger) {
 		while (power_button_pressed())

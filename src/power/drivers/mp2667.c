@@ -57,7 +57,7 @@ bool mp2667_setup(void)
 	buttons_ignore_system(true);
 	/* the charger is signalled on the button's wire */
 	pin_hold_low(PIN_BUTTON, true);
-	vTaskDelay(700);
+	vTaskDelay(700 + 1);
 	pin_hold_low(PIN_BUTTON, false);
 	vTaskDelay(20); /* until the pin's filter sees it let go */
 	buttons_ignore_system(false);
