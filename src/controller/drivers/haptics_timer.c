@@ -8,6 +8,7 @@
  */
 
 #include "haptics_timer.h"
+#include "board_def.h"
 #include "debug.h"
 #include "fpga_pins.h"
 #include "pins.h"
@@ -217,6 +218,9 @@ static void song_step(void)
 	h.hz = hz;
 	h.duty = duty;
 	h.periods = (uint32_t)((float)n->ms * hz / 1000.0f);
+#ifdef BOARD_HAPTICS_INDEX
+	h.priority = 0xFFFF;
+#endif
 	go();
 	place++;
 }
