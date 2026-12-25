@@ -202,6 +202,22 @@ void trackpad_calibrate(void)
 	tp.base.force = 1;
 }
 
+void trackpad_command(const char *what)
+{
+	if (!strcmp(what, "debug"))
+		tp.pad.show_xyz = !tp.pad.show_xyz;
+	else if (!strcmp(what, "debug_raw"))
+		tp.pad.show_raw = !tp.pad.show_raw;
+	else if (!strcmp(what, "save_cal")) {
+		debug_log("Trackpad: Scheduling calibration update\n");
+		trackpad_calibrate();
+	} else if (!strcmp(what, "clear_cal")) {
+		lds_erase(0, 0);
+		debug_log(
+			"Trackpad: Stored calibration erased. Please reset the device.\n");
+	}
+}
+
 void trackpad_tick(void)
 {
 	struct tp_pad *p = &tp.pad;
