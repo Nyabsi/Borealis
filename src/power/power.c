@@ -13,6 +13,8 @@
 #include "listener.h"
 #include "battery.h"
 #include "battery_ti.h"
+#include "board_def.h"
+#include "bq24297.h"
 #include "buttons.h"
 #include "config.h"
 #include "debug.h"
@@ -286,6 +288,11 @@ static void shut_down(void)
 {
 	static bool said;
 	uint32_t wait = 0;
+	bool forced = false;
+
+#ifdef BOARD_CRITICAL_CUT_OFF
+	forced = battery_ti_critical() && bq24_ok();
+#endif
 
 	if (!said)
 		log_event(LOG_SWITCHING_OFF);
@@ -308,7 +315,7 @@ static void shut_down(void)
 
 		debug_log("MP2667: shutting down\n");
 		battery_disconnect();
-	} else if (!said && cable != 0xFF && !pin_is_active(cable) &&
+	} else if (!forced && !said && cable != 0xFF && !pin_is_active(cable) &&
 	           silego_off()) {
 		tick_after(silego_again, 750, false, 0);
 		wait = 20000;

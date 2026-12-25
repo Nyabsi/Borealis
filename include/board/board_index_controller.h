@@ -22,6 +22,8 @@
 /* capacitive finger tracking (capsense.c) */
 #define BOARD_CAPSENSE 1
 
+#define BOARD_CRITICAL_CUT_OFF
+
 /* the console */
 #define BOARD_UART USART0
 #define BOARD_UART_FLEXCOM FLEXCOM0
