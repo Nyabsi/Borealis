@@ -11,6 +11,7 @@
 #include "hardware.h"
 #include "led.h"
 #include "battery.h"
+#include "battery_ti.h"
 #include "clock.h"
 #include "config.h"
 #include "debug.h"
@@ -61,6 +62,7 @@ static void watchman_task(void *arg)
 
 	/* after the power-on song, which a wait for a crystal would hold up */
 	clock_init_final();
+	battery_start();
 	update_apply();
 	radio_start();
 	lep_start();
@@ -72,8 +74,8 @@ static void watchman_task(void *arg)
 	msg_route_listen(radio_route_event, ROUTE_CHANGED);
 	vrc_start();
 	msg_router_start();
-	battery_start();
 	usb_init();
+	battery_ti_usb_ready();
 	shell_start(); /* after the USB start */
 	pairing_start();
 

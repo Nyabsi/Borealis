@@ -83,7 +83,7 @@ static struct ti {
 static QueueHandle_t events;
 static int16_t limit_said;
 static uint16_t percent_said;
-static bool started;
+static bool started, usb_ready;
 
 bool battery_ti_on(void)
 {
@@ -634,9 +634,16 @@ bool battery_ti_setup(void) /* true if it failed */
 	return false;
 }
 
+void battery_ti_usb_ready(void)
+{
+	usb_ready = true;
+	if (started && !s.on)
+		usb_start_if_pc();
+}
+
 void battery_ti_begin(void)
 {
-	if (battery_ti_setup())
+	if (battery_ti_setup() && usb_ready)
 		usb_start_if_pc();
 
 	battery_ti_sync();

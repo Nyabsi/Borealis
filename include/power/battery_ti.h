@@ -50,6 +50,7 @@ bool battery_ti_wait(uint32_t ms);
 bool battery_ti_started(void);
 uint16_t battery_ti_available_ma(void);
 void battery_ti_usb_event(uint32_t e);
+void battery_ti_usb_ready(void);
 void battery_ti_sync(void);
 bool battery_ti_shut_down(void);
 void battery_ti_console(int argc, char **argv);
