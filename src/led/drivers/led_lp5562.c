@@ -402,6 +402,12 @@ static bool settings(int8_t led)
 		lp[led].current[i] = (uint8_t)config_int(names[i], 20);
 	for (int i = 0; i < 4; i++)
 		lp[led].brightness[i] = (uint8_t)config_int(names[4 + i], 100);
+
+	uint8_t white = current(lp[led].current[3]);
+
+	debug_log("LED brightness = %d%% -- %d.%d mA\n", lp[led].current[3],
+	          white / 10, white % 10);
+
 	for (int i = 0; i < 4; i++)
 		if (!reg_write(led, reg[i], current(lp[led].current[i])))
 			return false;
