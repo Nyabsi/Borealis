@@ -335,25 +335,32 @@ static void glow(int8_t led, const struct led_show *s)
 	run(led);
 }
 
-void led_lp5562_fade(int8_t led, const uint32_t c[3], uint32_t ms)
+static bool chip_start(int8_t led);
+
+bool led_lp5562_fade(int8_t led, const uint32_t c[3], uint32_t ms)
 {
 	static const uint8_t engine[3] = { ENGINE_1, ENGINE_2, ENGINE_3 };
 
 	FAIL_IF(led > count);
+	if (lp[led].failed) {
+		lp[led].failed = 0;
+		chip_start(led);
+	}
+
 	to_load(led);
 
 	if (!reg_write(led, LED_MAP, MAP_RGB))
-		return;
+		return false;
 	for (uint32_t e = 0; e < 3; e++) {
 		uint8_t v[3];
 
 		for (uint32_t k = 0; k < 3; k++)
 			v[k] = (uint8_t)(dimmed(c[k], led) >> (16 - 8 * e));
 		if (!load_fade(led, engine[e], v, ms))
-			return;
+			return false;
 	}
 
-	run(led);
+	return run(led);
 }
 
 static bool chip_start(int8_t led) /* reset, enable, its own clock, dark */

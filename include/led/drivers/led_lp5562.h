@@ -14,6 +14,6 @@
 #include "led.h"
 
 extern const struct led_driver led_lp5562;
-void led_lp5562_fade(int8_t led, const uint32_t c[3], uint32_t ms);
+bool led_lp5562_fade(int8_t led, const uint32_t c[3], uint32_t ms);
 
 #endif
