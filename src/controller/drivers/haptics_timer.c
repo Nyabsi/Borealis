@@ -142,6 +142,7 @@ int haptics_timer_pulse(uint32_t us, uint32_t count, uint32_t between_us,
 		return 1;
 	if (!count || !us) {
 		stop();
+		playing = NO_SONG;
 		return 0;
 	}
 
