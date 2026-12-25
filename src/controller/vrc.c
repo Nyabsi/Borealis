@@ -98,6 +98,10 @@ enum {
 
 #define IDENTIFY_US 500 /* a haptic pulse this long also blinks the LED */
 
+#ifndef BOARD_VRC_REPLY_BYTES
+#define BOARD_VRC_REPLY_BYTES 66
+#endif
+
 #ifdef BOARD_MAPPED
 #define ATTRIBUTE_0C 0x0201
 #else
@@ -422,7 +426,7 @@ static void __attribute__((noinline)) command(const uint8_t *m, bool radio)
 		}
 
 		if (radio_connected())
-			radio_reply(reply, 66);
+			radio_reply(reply, BOARD_VRC_REPLY_BYTES);
 		break;
 	case VRC_UPDATE_DATA:
 		if (m[1])
@@ -438,7 +442,7 @@ static void __attribute__((noinline)) command(const uint8_t *m, bool radio)
 		else
 			update_finish(check);
 		if (radio_connected())
-			radio_reply(reply, 66);
+			radio_reply(reply, BOARD_VRC_REPLY_BYTES);
 
 		resume();
 		break;
@@ -511,7 +515,7 @@ void vrc_get(uint8_t id, uint8_t out[64])
 	    (id >= VRC_UPDATE_START && id <= VRC_UPDATE_STATE) ||
 	    id == VRC_RADIO_ID) {
 		uint8_t n = (uint8_t)(reply[1] + 2);
-		if (n > 0x42)
+		if (n > BOARD_VRC_REPLY_BYTES)
 			ASSERT_FAILED();
 
 		memcpy(out, reply, n < 64 ? n : 64);

@@ -57,6 +57,7 @@
 #define BOARD_IMU_DRIVERS &imu_invensense
 #define BOARD_SLEEP_DESIGN 2
 #define BOARD_BEAMS_SET (identity_hwid() >> 8 & 1)
+#define BOARD_VRC_REPLY_BYTES 65
 /* clang-format off */
 #define BOARD_BEAMS                                                       \
         { 0x03FBFFBE,                                                     \
