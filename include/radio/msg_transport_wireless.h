@@ -19,7 +19,7 @@ enum {
 };
 
 bool radio_send(unsigned channel, const uint8_t *data, uint32_t n);
-void radio_reply(const uint8_t *data, uint32_t n);
+bool radio_reply(const uint8_t *data, uint32_t n);
 bool radio_reports(uint8_t kind);
 bool radio_report_kind(uint8_t kind);
 

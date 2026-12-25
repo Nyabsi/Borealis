@@ -81,9 +81,9 @@ bool radio_send(unsigned channel, const uint8_t *data, uint32_t n)
 	return false;
 }
 
-void radio_reply(const uint8_t *data, uint32_t n)
+bool radio_reply(const uint8_t *data, uint32_t n)
 {
-	nrf52_send(NRF_REPORT, data, n);
+	return nrf52_send(NRF_REPORT, data, n);
 }
 
 bool radio_reports(uint8_t kind)

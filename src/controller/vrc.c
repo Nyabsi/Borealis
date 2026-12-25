@@ -427,8 +427,9 @@ static void __attribute__((noinline)) command(const uint8_t *m, bool radio)
 			update_start(m[3]);
 		}
 
-		if (radio_connected())
-			radio_reply(reply, BOARD_VRC_REPLY_BYTES);
+		if (radio_connected() &&
+		    !radio_reply(reply, BOARD_VRC_REPLY_BYTES))
+			debug_log("Failed to send status\n");
 		break;
 	case VRC_UPDATE_DATA:
 		if (m[1])
@@ -443,8 +444,9 @@ static void __attribute__((noinline)) command(const uint8_t *m, bool radio)
 			update_state(UPDATE_FAILED);
 		else
 			update_finish(check);
-		if (radio_connected())
-			radio_reply(reply, BOARD_VRC_REPLY_BYTES);
+		if (radio_connected() &&
+		    !radio_reply(reply, BOARD_VRC_REPLY_BYTES))
+			debug_log("Failed to send status\n");
 
 		resume();
 		break;
