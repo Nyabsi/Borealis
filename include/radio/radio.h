@@ -30,6 +30,8 @@ void radio_start_connecting(void);
 void radio_pair(void);
 bool radio_receive(void);
 bool radio_pairing(void);
+bool radio_pairing_armed(void);
+void radio_arm_pairing(bool on);
 bool radio_connected(void);
 bool radio_preferred(void);
 bool radio_ready(void);

@@ -40,8 +40,8 @@ enum {
 };
 
 static bool enabled;
-static bool waiting, connected, pairing, ready, asleep = true, quick = true,
-						prefer;
+static bool waiting, connected, pairing, armed, ready, asleep = true,
+						       quick = true, prefer;
 static uint32_t version, id[2];
 static uint8_t max_report;
 /* from the radio's "connect", bytes 1-4 and 5; never read */
@@ -51,6 +51,11 @@ static volatile uint8_t link_b;
 bool radio_pairing(void)
 {
 	return pairing;
+}
+
+bool radio_pairing_armed(void)
+{
+	return armed;
 }
 
 bool radio_connected(void)
@@ -223,6 +228,18 @@ static void pairing_over(uint32_t arg)
 	radio_start_connecting();
 }
 
+static void announce_pairing(void)
+{
+	vrc_song(SONG_PAIRING);
+	tell(RADIO_PAIRING);
+}
+
+void radio_arm_pairing(bool on)
+{
+	armed = on;
+	announce_pairing();
+}
+
 void radio_pair(void)
 {
 	if (!enabled)
@@ -230,9 +247,12 @@ void radio_pair(void)
 
 	debug_log("RF: pair\n");
 	tick_cancel(pairing_over, 0);
-	vrc_song(SONG_PAIRING);
-	tell(RADIO_PAIRING);
-	log_event(LOG_PAIRING_STARTED);
+
+	if (!armed) {
+		announce_pairing();
+		log_event(LOG_PAIRING_STARTED);
+	}
+
 	pairing = true;
 	stop_connecting();
 

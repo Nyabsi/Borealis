@@ -11,10 +11,16 @@
 #include "battery.h"
 #include "buttons.h"
 #include "config.h"
+#include "identity.h"
 #include "inputs.h"
 #include "pins.h"
+#include "radio.h"
 #include "ticks.h"
 #include "watchman.h"
+
+enum {
+	VIVE_TRACKER_2018 = 0x840200
+};
 
 static uint8_t b_pair, b_pair2;
 static uint32_t pair_ms;
@@ -48,6 +54,16 @@ static bool both_held(bool starting)
 	       (b_pair2 == BUTTON_NONE || button_pressed(b_pair2) || second);
 }
 
+static void hold_over(uint32_t arg)
+{
+	(void)arg;
+
+	if (identity_hwid() >> 8 == VIVE_TRACKER_2018)
+		radio_arm_pairing(true);
+	else
+		watchman_ask_to_pair(0);
+}
+
 static void pairing_button(uint8_t button, uint8_t edge)
 {
 	(void)button;
@@ -55,11 +71,17 @@ static void pairing_button(uint8_t button, uint8_t edge)
 	if (held) {
 		if (edge == EDGE_RELEASE) {
 			held = false;
-			tick_cancel(watchman_ask_to_pair, 0);
+
+			if (radio_pairing_armed()) {
+				radio_pair();
+				radio_arm_pairing(false);
+			}
+
+			tick_cancel(hold_over, 0);
 		}
 	} else if (both_held(false)) {
 		held = true;
-		tick_after(watchman_ask_to_pair, pair_ms, true, 0);
+		tick_after(hold_over, pair_ms, true, 0);
 	}
 }
 
@@ -75,7 +97,7 @@ static void check_at_start(uint32_t arg)
 		return;
 
 	held = true;
-	tick_after(watchman_ask_to_pair, 500, true, 0);
+	tick_after(hold_over, 500, true, 0);
 }
 
 void pairing_start(void)

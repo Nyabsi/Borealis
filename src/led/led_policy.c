@@ -157,7 +157,7 @@ static void policy(void)
 		led_off_one(LED_ALL);
 	else if (power_state() == POWER_INIT)
 		return;
-	else if (radio_pairing())
+	else if (radio_pairing() || radio_pairing_armed())
 		led_set(sys, blue, 0, 200, 0);
 	else if (usb_power()) {
 		if (battery_ti_done() && battery.known)
