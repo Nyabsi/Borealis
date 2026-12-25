@@ -62,6 +62,9 @@ static void stop(void)
 	tick_cancel(stopped, 0);
 	tm_irq(h.out, false);
 	tm_stop(h.out);
+#ifdef BOARD_HAPTICS_INDEX
+	h.periods = 0;
+#endif
 }
 
 static void stopped(uint32_t arg)
