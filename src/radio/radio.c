@@ -8,6 +8,7 @@
  */
 
 #include "radio.h"
+#include "board_def.h"
 #include "msg_transport_wireless.h"
 #include "nrf52.h"
 #include "radio_pins.h"
@@ -521,6 +522,49 @@ bool radio_reset(void)
 	return true;
 }
 
+#ifndef BOARD_MAPPED
+static bool start(void)
+{
+	uint8_t on = 1;
+
+	radio_reset();
+	vTaskDelay(100);
+
+	if (!version) {
+		radio_ask_version();
+
+		for (int i = 0; !version;) {
+			if (i % 100 == 0)
+				radio_ask_version();
+
+			vTaskDelay(1);
+			if (++i == 3001) {
+				debug_log("RF: timeout\n");
+				if (nrf52_listening()) {
+					nrf52_set_listening(false);
+					pin_irq_off(PIN_RADIO);
+				}
+
+				return false;
+			}
+		}
+
+		debug_log("RF: 0x%x\n", (unsigned)version);
+		log_radio_version(version);
+	}
+
+	nrf52_send(NRF_SET_EXTRA, &on, 1);
+	nrf52_send(NRF_POWER, 0, 0);
+	radio_ask_id();
+	ready = true;
+	radio_pins_unknown();
+
+	for (int i = 0; i < 3; i++)
+		if (nrf52_send(NRF_EXTENSIONS, 0, 0))
+			break;
+	return true;
+}
+#else
 static bool start(void)
 {
 	uint8_t on = 1;
@@ -586,6 +630,7 @@ static bool start(void)
 			break;
 	return true;
 }
+#endif
 
 void radio_resume(void)
 {
