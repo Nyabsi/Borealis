@@ -196,6 +196,12 @@ bool trackpad_start(void)
 	return true;
 }
 
+void trackpad_calibrate(void)
+{
+	tp.pad.save = 1;
+	tp.base.force = 1;
+}
+
 void trackpad_tick(void)
 {
 	struct tp_pad *p = &tp.pad;

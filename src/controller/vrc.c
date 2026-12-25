@@ -55,6 +55,7 @@ enum {
 	VRC_RESTART = 0x95,
 	VRC_POWER = 0x9F,
 	VRC_RADIO_ID = 0xA1,
+	VRC_PAD_CALIBRATE = 0xA7,
 	VRC_FORGET = 0xAF,
 	VRC_RADIO_SETTING = 0xB0
 };
@@ -387,7 +388,8 @@ static void __attribute__((noinline)) command(const uint8_t *m, bool radio)
 	case VRC_MAPPED_WRITE: /* data for it */
 		mapped_write(m + 2, m[1]);
 		break;
-	case 0xA7: /* only matters with other hardware */
+	case VRC_PAD_CALIBRATE:
+		trackpad_calibrate();
 		break;
 	/* a haptic pulse; in practice they go by play_pulse() */
 	case VRC_PULSE: {
