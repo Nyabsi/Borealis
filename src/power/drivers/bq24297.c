@@ -8,6 +8,7 @@
  */
 
 #include "bq24297.h"
+#include "board_def.h"
 #include "debug.h"
 #include "i2c.h"
 #include "ticks.h"
@@ -617,6 +618,20 @@ static void kick_timer(uint32_t unused)
 	bq24_kick();
 }
 
+#ifdef BOARD_OTG_OFF_AT_RESET
+static void otg_said(void)
+{
+	uint8_t off = 3, code = rd(POWER_CONFIG);
+
+	if (code)
+		debug_log("bq2429x: failed to get oconfig (%d)\n", code);
+	else
+		off = !(c.reg[POWER_CONFIG] & OTG);
+	if (off != 1)
+		debug_log("bq2429x: oconfig %d\n", off);
+}
+#endif
+
 static void reset(void)
 {
 	uint8_t faults = 0;
@@ -633,6 +648,16 @@ static void reset(void)
 	}
 
 	bq24_hiz(1);
+
+#ifdef BOARD_OTG_OFF_AT_RESET
+	otg_said();
+	uint8_t code = choice(1, POWER_CONFIG, OTG, OTG, 0);
+	if (code)
+		debug_log("bq2429x: failed to set oconfig disable (%d)\n",
+		          code);
+
+	otg_said();
+#endif
 }
 
 bool bq24_start(void)

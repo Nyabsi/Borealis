@@ -23,6 +23,7 @@
 #define BOARD_CAPSENSE 1
 
 #define BOARD_CRITICAL_CUT_OFF
+#define BOARD_OTG_OFF_AT_RESET
 
 /* the console */
 #define BOARD_UART USART0
