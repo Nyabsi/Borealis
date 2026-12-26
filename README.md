@@ -30,7 +30,8 @@ Look at the [Borealis Wiki](https://github.com/Nyabsi/Borealis/wiki) for further
 | Tundra Tracker | Tundra Labs | Tracker | ✅ |
 | VIVE Tracker (2018) | HTC | Tracker | ✅ |
 | VIVE Tracker 3.0 | HTC | Tracker | ✅ |
-| VIVE Controller (2018) | HTC | Controller | ❌ |
+| eteeTracker SteamVR | TG0 | Tracker | ✅ |
+| VIVE Controller (2018) | HTC | Controller | ✅ |
 | Index Controller | Valve | Controller | ✅ |
 
 ## License
