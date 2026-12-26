@@ -306,7 +306,7 @@ static int reset(void)
 {
 	int r = bits_set(CTRL3_C, RESET);
 
-	vTaskDelay(100);
+	vTaskDelay(100 + 1);
 
 	return r;
 }

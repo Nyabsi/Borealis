@@ -9,6 +9,7 @@
  */
 
 #include "battery_ti.h"
+#include "board_def.h"
 #include "battery_ti_task.h"
 #include "battery.h"
 #include "bq24297.h"
@@ -83,7 +84,8 @@ static struct ti {
 static QueueHandle_t events;
 static int16_t limit_said;
 static uint16_t percent_said;
-static bool started;
+static bool started, usb_ready;
+static volatile bool set_up;
 
 bool battery_ti_on(void)
 {
@@ -536,7 +538,7 @@ static void usb_pullup_off(void)
 	UDP->UDP_TXVC &= ~UDP_TXVC_PUON;
 	MATRIX->CCFG_SYSIO &= ~0xC00u;
 	MATRIX->CCFG_USBMR |= 1;
-	vTaskDelay(10);
+	vTaskDelay(10 + 1);
 	sysclk_disable_usb();
 	pmc_disable_periph_clk(ID_UDP);
 }
@@ -544,9 +546,9 @@ static void usb_pullup_off(void)
 static void charger_settings(void)
 {
 	bq24_set_charge_mv(config_int("charge_voltage_limit_mv", 4208));
-	vTaskDelay(10);
+	vTaskDelay(10 + 1);
 	bq24_recharge(config_int("recharge_voltage_mv", 100) == 300);
-	vTaskDelay(10);
+	vTaskDelay(10 + 1);
 	uint32_t ma = config_int("charge_current_ma", 512);
 	s.charge_ma = ma;
 	s.cold_c = (uint16_t)config_int("charging_low_temp_threshold_c",
@@ -558,11 +560,11 @@ static void charger_settings(void)
 	s.usb_ma = config_int("charge_current_nominal_usb_ma", ma);
 	s.adapter_ma = config_int("charge_current_nominal_ac_ma", ma);
 	bq24_set_fast_ma((int32_t)s.charge_ma);
-	vTaskDelay(10);
+	vTaskDelay(10 + 1);
 	bq24_set_term_ma(config_int("charge_term_current_ma", 128));
-	vTaskDelay(10);
+	vTaskDelay(10 + 1);
 	bq24_set_sys_min_mv(config_int("sys_min_voltage_mv", 3500));
-	vTaskDelay(10);
+	vTaskDelay(10 + 1);
 }
 
 static uint8_t at_most_50(uint32_t v)
@@ -590,7 +592,7 @@ bool battery_ti_setup(void) /* true if it failed */
 		usb_pullup_off();
 
 	bool charger = bq24_start();
-	vTaskDelay(20);
+	vTaskDelay(20 + 1);
 	s.gauge = bq27_start();
 
 	if (!charger) {
@@ -634,9 +636,19 @@ bool battery_ti_setup(void) /* true if it failed */
 	return false;
 }
 
+void battery_ti_usb_ready(void)
+{
+	usb_ready = true;
+	if (started && !s.on)
+		usb_start_if_pc();
+}
+
 void battery_ti_begin(void)
 {
-	if (battery_ti_setup())
+	bool failed = battery_ti_setup();
+
+	set_up = true;
+	if (failed && usb_ready)
 		usb_start_if_pc();
 
 	battery_ti_sync();
@@ -671,6 +683,11 @@ void battery_ti_start(void)
 
 	battery_ti_task_start();
 	started = true;
+
+#ifdef BOARD_BATTERY_START_WAITS
+	while (!set_up)
+		vTaskDelay(1);
+#endif
 }
 
 bool battery_ti_started(void)
@@ -693,7 +710,7 @@ bool battery_ti_shut_down(void)
 	if (!bq24_ok())
 		return false;
 
-	vTaskDelay(250);
+	vTaskDelay(250 + 1);
 	bq24_set_watchdog(0);
 	bq24_batfet_off(0);
 
@@ -713,7 +730,7 @@ void battery_ti_console(int argc, char **argv)
 				"BM: force D+/D- detection (note: you should do a 'usb stop' before using this command\n");
 			bq24_hiz(1);
 			bq24_detect();
-			vTaskDelay(1000);
+			vTaskDelay(1000 + 1);
 		}
 
 		if (!strcmp(argv[1], "update")) {

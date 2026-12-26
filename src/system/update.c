@@ -22,6 +22,7 @@
 #include "crc.h"
 #include "fpga.h"
 #include "mapped.h"
+#include "power_task.h"
 #include "radio.h"
 #include "radio_update.h"
 #include "recovery.h"
@@ -442,7 +443,7 @@ static uint32_t apply_gauge_firmware(void)
 		return 8;
 
 	battery_ti_stop();
-	vTaskDelay(200);
+	vTaskDelay(200 + 1);
 	bq27_set_ok(true);
 	region_get(R_SCRATCHPAD, &s);
 	const uint8_t *start = (const uint8_t *)s.addr, *at = start;
@@ -661,9 +662,9 @@ void update_apply(void)
 	}
 
 	tries_set(n + 1);
-	debug_log("PM: disable\n");
+	power_task_disable();
 	uint32_t r = t->apply();
-	debug_log("PM: enable\n");
+	power_task_enable();
 
 	if (!r) {
 		debug_log("LWU: update applied\n");

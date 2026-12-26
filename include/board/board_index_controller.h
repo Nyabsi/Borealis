@@ -22,6 +22,12 @@
 /* capacitive finger tracking (capsense.c) */
 #define BOARD_CAPSENSE 1
 
+#define BOARD_CRITICAL_CUT_OFF
+#define BOARD_OTG_OFF_AT_RESET
+#define BOARD_BATTERY_START_WAITS
+#define BOARD_SOFT_OFF_AGAIN_MS 500
+#define BOARD_POWER_TASK_STOPS
+
 /* the console */
 #define BOARD_UART USART0
 #define BOARD_UART_FLEXCOM FLEXCOM0
@@ -51,12 +57,16 @@
 #define BOARD_SPI2 SPI5
 #define BOARD_SPI2_FLEXCOM FLEXCOM5
 #define BOARD_SPI2_PDC PDC_SPI5
+#define BOARD_USB_REPORTS_INDEX
 #define BOARD_SPI2_IRQn FLEXCOM5_IRQn
 #define BOARD_SPI2_Handler FLEXCOM5_Handler
 
 #define BOARD_IMU_DRIVERS &imu_invensense
+#define BOARD_REMAP_AT_INTAKE 1
 #define BOARD_SLEEP_DESIGN 2
+#define BOARD_HAPTICS_INDEX 1
 #define BOARD_BEAMS_SET (identity_hwid() >> 8 & 1)
+#define BOARD_VRC_REPLY_BYTES 65
 /* clang-format off */
 #define BOARD_BEAMS                                                       \
         { 0x03FBFFBE,                                                     \

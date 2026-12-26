@@ -9,7 +9,9 @@
 
 #include "watchman_task.h"
 #include "hardware.h"
+#include "led.h"
 #include "battery.h"
+#include "battery_ti.h"
 #include "clock.h"
 #include "config.h"
 #include "debug.h"
@@ -48,17 +50,19 @@ static void watchman_task(void *arg)
 		haptics_song(SONG_ON);
 
 	fpga_start();
+	led_drivers_start();
 	ticks_start();
 	led_changed(); /* the LED needs the ticks */
 	led_poll();
 
 	if (!usb_power() && !haptics_started()) {
-		vTaskDelay(1);
+		vTaskDelay(1 + 1);
 		haptics_song(SONG_ON);
 	}
 
 	/* after the power-on song, which a wait for a crystal would hold up */
 	clock_init_final();
+	battery_start();
 	update_apply();
 	radio_start();
 	lep_start();
@@ -70,8 +74,8 @@ static void watchman_task(void *arg)
 	msg_route_listen(radio_route_event, ROUTE_CHANGED);
 	vrc_start();
 	msg_router_start();
-	battery_start();
 	usb_init();
+	battery_ti_usb_ready();
 	shell_start(); /* after the USB start */
 	pairing_start();
 

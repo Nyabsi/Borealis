@@ -67,11 +67,16 @@ void led_breathe(int8_t led, uint32_t c0, uint32_t c1, uint32_t c2)
 
 	/* led.c must know what the LED shows */
 	led_set(led, c0, 0, 0, 0);
-	breath = (typeof(breath)){ true, led, 0, { c0, c1, c2 } };
+	breath.on = true;
+	breath.led = led;
+	breath.t = 0;
+	breath.c[0] = c0;
+	breath.c[1] = c1;
+	breath.c[2] = c2;
 
 	if (led_driver_of(led) != &led_pins) {
 		/* the chip fades by itself */
-		led_lp5562_fade(led, breath.c, BREATHE_FADE_MS);
+		breath.on = led_lp5562_fade(led, breath.c, BREATHE_FADE_MS);
 		return;
 	}
 

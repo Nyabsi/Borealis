@@ -19,6 +19,7 @@ bool capsense_start(void);
 void capsense_tick(void);
 bool capsense_report(uint8_t out[6]);
 void capsense_command(const char *what);
+void capsense_save(void);
 
 #else
 

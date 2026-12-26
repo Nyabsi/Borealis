@@ -8,6 +8,7 @@
  */
 
 #include "radio.h"
+#include "board_def.h"
 #include "msg_transport_wireless.h"
 #include "nrf52.h"
 #include "radio_pins.h"
@@ -20,6 +21,7 @@
 #include "debug.h"
 #include "eventlog.h"
 #include "haptics.h"
+#include "identity.h"
 #include "led.h"
 #include "mapped.h"
 #include "pins.h"
@@ -38,9 +40,13 @@ enum {
 	CS = 15
 };
 
+enum {
+	KNUCKLES = 0x11
+};
+
 static bool enabled;
-static bool waiting, connected, pairing, ready, asleep = true, quick = true,
-						prefer;
+static bool waiting, connected, pairing, armed, ready, asleep = true,
+						       quick = true, prefer;
 static uint32_t version, id[2];
 static uint8_t max_report;
 /* from the radio's "connect", bytes 1-4 and 5; never read */
@@ -50,6 +56,11 @@ static volatile uint8_t link_b;
 bool radio_pairing(void)
 {
 	return pairing;
+}
+
+bool radio_pairing_armed(void)
+{
+	return armed;
 }
 
 bool radio_connected(void)
@@ -222,6 +233,18 @@ static void pairing_over(uint32_t arg)
 	radio_start_connecting();
 }
 
+static void announce_pairing(void)
+{
+	vrc_song(SONG_PAIRING);
+	tell(RADIO_PAIRING);
+}
+
+void radio_arm_pairing(bool on)
+{
+	armed = on;
+	announce_pairing();
+}
+
 void radio_pair(void)
 {
 	if (!enabled)
@@ -229,9 +252,12 @@ void radio_pair(void)
 
 	debug_log("RF: pair\n");
 	tick_cancel(pairing_over, 0);
-	vrc_song(SONG_PAIRING);
-	tell(RADIO_PAIRING);
-	log_event(LOG_PAIRING_STARTED);
+
+	if (!armed) {
+		announce_pairing();
+		log_event(LOG_PAIRING_STARTED);
+	}
+
 	pairing = true;
 	stop_connecting();
 
@@ -269,7 +295,7 @@ void radio_sleep(void)
 		pin_irq_off(PIN_RADIO);
 	}
 
-	vTaskDelay(1);
+	vTaskDelay(1 + 1);
 }
 
 uint32_t radio_ask_version(void)
@@ -407,7 +433,9 @@ void radio_received(const uint8_t *m, uint32_t n)
 		}
 		break;
 	case NRF_DISCONNECT:
-		debug_log("RF: disconnect\n");
+		if (identity_hwid() >> 24 != KNUCKLES)
+			debug_log("RF: disconnect\n");
+
 		waiting = false;
 
 		if (connected) {
@@ -521,14 +549,57 @@ bool radio_reset(void)
 	return true;
 }
 
+#ifndef BOARD_MAPPED
 static bool start(void)
 {
 	uint8_t on = 1;
 
 	radio_reset();
-	vTaskDelay(100);
+	vTaskDelay(100 + 1);
+
+	if (!version) {
+		radio_ask_version();
+
+		for (int i = 0; !version;) {
+			if (i % 100 == 0)
+				radio_ask_version();
+
+			vTaskDelay(1);
+			if (++i == 3001) {
+				debug_log("RF: timeout\n");
+				if (nrf52_listening()) {
+					nrf52_set_listening(false);
+					pin_irq_off(PIN_RADIO);
+				}
+
+				return false;
+			}
+		}
+
+		debug_log("RF: 0x%x\n", (unsigned)version);
+		log_radio_version(version);
+	}
+
 	nrf52_send(NRF_SET_EXTRA, &on, 1);
-	vTaskDelay(1);
+	nrf52_send(NRF_POWER, 0, 0);
+	radio_ask_id();
+	ready = true;
+	radio_pins_unknown();
+
+	for (int i = 0; i < 3; i++)
+		if (nrf52_send(NRF_EXTENSIONS, 0, 0))
+			break;
+	return true;
+}
+#else
+static bool start(void)
+{
+	uint8_t on = 1;
+
+	radio_reset();
+	vTaskDelay(100 + 1);
+	nrf52_send(NRF_SET_EXTRA, &on, 1);
+	vTaskDelay(1 + 1);
 	radio_receive();
 	version = id[0] = id[1] = max_report = 0;
 
@@ -586,6 +657,7 @@ static bool start(void)
 			break;
 	return true;
 }
+#endif
 
 void radio_resume(void)
 {

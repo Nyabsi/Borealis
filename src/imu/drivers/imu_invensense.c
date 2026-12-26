@@ -209,11 +209,11 @@ static int sensor_init(struct imu_settings *s)
 		}
 	}
 
-	vTaskDelay(10);
+	vTaskDelay(10 + 1);
 	reg_write(PWR_MGMT_1, DEVICE_RESET | SLEEP);
-	vTaskDelay(100);
+	vTaskDelay(100 + 1);
 	reg_write(SIGNAL_PATH_RESET, RESET_ALL);
-	vTaskDelay(100);
+	vTaskDelay(100 + 1);
 	reg_write(USER_CTRL, SPI_ONLY);
 	reg_write(PWR_MGMT_1, 0);
 	reg_write(PWR_MGMT_1, BEST_CLOCK);
@@ -226,7 +226,7 @@ static int sensor_init(struct imu_settings *s)
 	if (chip == ICM20602)
 		reg_write(ACCEL_INTEL_CTRL, 2);
 
-	vTaskDelay(50);
+	vTaskDelay(50 + 1);
 	return 0;
 }
 
@@ -259,7 +259,7 @@ static int sensor_reset(void)
 {
 	bool ok = reg_write(PWR_MGMT_1, DEVICE_RESET | SLEEP);
 
-	vTaskDelay(100);
+	vTaskDelay(100 + 1);
 
 	return !ok;
 }
@@ -310,7 +310,7 @@ static int sensor_wom_off(void)
 	          reg_write(WOM_THRESHOLD, 0) &&
 	          reg_write(ACCEL_INTEL_CTRL, v) && reg_write(LP_ODR, 0);
 
-	vTaskDelay(35);
+	vTaskDelay(35 + 1);
 
 	return !ok;
 }

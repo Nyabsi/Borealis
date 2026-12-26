@@ -9,6 +9,7 @@
  */
 
 #include "lep.h"
+#include "board_def.h"
 #include "light_watch.h"
 #include "fault.h"
 #include "config.h"
@@ -145,6 +146,11 @@ static void pulse(uint64_t start, uint64_t end, uint8_t sensor, bool other)
 	if (sensor >= 32)
 		return;
 
+	uint8_t wire = sensor;
+#ifdef BOARD_REMAP_AT_INTAKE
+	sensor = remap[sensor];
+#endif
+
 	uint32_t width = (uint32_t)end + settings.pulse_begin -
 	                 settings.pulse_end - (uint32_t)start;
 	if (width > 0xFFFE)
@@ -154,7 +160,7 @@ static void pulse(uint64_t start, uint64_t end, uint8_t sensor, bool other)
 		return;
 	}
 
-	schedule_pulse((int64_t)start, width, sensor);
+	schedule_pulse((int64_t)start, width, wire);
 	if (width < 30) {
 		add(start, width, sensor, INVALID);
 		return;
@@ -244,7 +250,11 @@ void lep_set_reports(uint8_t v)
 
 static uint8_t name(uint8_t sensor)
 {
+#ifdef BOARD_REMAP_AT_INTAKE
+	return sensor;
+#else
 	return sensor < 32 ? remap[sensor] : 0;
+#endif
 }
 
 static void send_pulses(void)

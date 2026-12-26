@@ -55,8 +55,10 @@ enum {
 	VRC_RESTART = 0x95,
 	VRC_POWER = 0x9F,
 	VRC_RADIO_ID = 0xA1,
+	VRC_PAD_CALIBRATE = 0xA7,
 	VRC_FORGET = 0xAF,
-	VRC_RADIO_SETTING = 0xB0
+	VRC_RADIO_SETTING = 0xB0,
+	VRC_FINGERS_SAVE = 0xB2
 };
 
 /* VRC_SET and VRC_GET */
@@ -95,6 +97,16 @@ enum {
 };
 
 #define IDENTIFY_US 500 /* a haptic pulse this long also blinks the LED */
+
+#ifndef BOARD_VRC_REPLY_BYTES
+#define BOARD_VRC_REPLY_BYTES 66
+#endif
+
+#ifdef BOARD_MAPPED
+#define ATTRIBUTE_0C 0x0201
+#else
+#define ATTRIBUTE_0C 0x0200
+#endif
 #define PRIORITY_USUAL 0xF0
 
 static QueueHandle_t queue;
@@ -343,7 +355,7 @@ static void __attribute__((noinline)) command(const uint8_t *m, bool radio)
 		w = attribute(w, A_HARDWARE, identity_hwid());
 		w = attribute(w, A_SERIAL, identity_serial_number());
 		w = attribute(w, A_RADIO_VERSION, radio_ask_version());
-		w = attribute(w, 0x0C, 0x0201);
+		w = attribute(w, 0x0C, ATTRIBUTE_0C);
 		w = attribute(w, A_BOOTLOADER,
 		              persist_get(P_BOOTLOADER_VERSION));
 
@@ -379,6 +391,7 @@ static void __attribute__((noinline)) command(const uint8_t *m, bool radio)
 		reply[3] = schedule_mode();
 		reply[4] = 0;
 		break;
+#ifdef BOARD_MAPPED
 	case VRC_MAPPED_READ: /* data from a controller's second processor */
 		reply[0] = VRC_MAPPED_READ;
 		mapped_read(reply + 2, &reply[1]);
@@ -387,7 +400,9 @@ static void __attribute__((noinline)) command(const uint8_t *m, bool radio)
 	case VRC_MAPPED_WRITE: /* data for it */
 		mapped_write(m + 2, m[1]);
 		break;
-	case 0xA7: /* only matters with other hardware */
+#endif
+	case VRC_PAD_CALIBRATE:
+		trackpad_calibrate();
 		break;
 	/* a haptic pulse; in practice they go by play_pulse() */
 	case VRC_PULSE: {
@@ -412,8 +427,9 @@ static void __attribute__((noinline)) command(const uint8_t *m, bool radio)
 			update_start(m[3]);
 		}
 
-		if (radio_connected())
-			radio_reply(reply, 66);
+		if (radio_connected() &&
+		    !radio_reply(reply, BOARD_VRC_REPLY_BYTES))
+			debug_log("Failed to send status\n");
 		break;
 	case VRC_UPDATE_DATA:
 		if (m[1])
@@ -428,15 +444,16 @@ static void __attribute__((noinline)) command(const uint8_t *m, bool radio)
 			update_state(UPDATE_FAILED);
 		else
 			update_finish(check);
-		if (radio_connected())
-			radio_reply(reply, 66);
+		if (radio_connected() &&
+		    !radio_reply(reply, BOARD_VRC_REPLY_BYTES))
+			debug_log("Failed to send status\n");
 
 		resume();
 		break;
 	}
 	case VRC_RESTART:
 		radio_restarting();
-		vTaskDelay(100);
+		vTaskDelay(100 + 1);
 		memcpy(&v, m + 2, 4);
 		if (m[1] == 4 && v == BOOTLOADER_MARK)
 			reset_to_bootloader();
@@ -469,6 +486,11 @@ static void __attribute__((noinline)) command(const uint8_t *m, bool radio)
 		if (m[1] == 0x18)
 			radio_setting(m + 2);
 		break;
+#ifdef BOARD_CAPSENSE
+	case VRC_FINGERS_SAVE:
+		capsense_save();
+		break;
+#endif
 	default:
 		debug_log("VRC: bad set %d (%d bytes)\n", m[0], m[1]);
 	}
@@ -493,11 +515,17 @@ void vrc_set(const uint8_t *m, uint32_t n, bool radio)
 
 void vrc_get(uint8_t id, uint8_t out[64])
 {
-	if (id == VRC_ATTRIBUTES || id == VRC_GET || id == VRC_MAPPED_READ ||
-	    (id >= VRC_UPDATE_START && id <= VRC_UPDATE_STATE) ||
-	    id == VRC_RADIO_ID) {
+	bool known = id == VRC_ATTRIBUTES || id == VRC_GET ||
+	             (id >= VRC_UPDATE_START && id <= VRC_UPDATE_STATE) ||
+	             id == VRC_RADIO_ID;
+
+#ifdef BOARD_MAPPED
+	known = known || id == VRC_MAPPED_READ;
+#endif
+
+	if (known) {
 		uint8_t n = (uint8_t)(reply[1] + 2);
-		if (n > 0x42)
+		if (n > BOARD_VRC_REPLY_BYTES)
 			ASSERT_FAILED();
 
 		memcpy(out, reply, n < 64 ? n : 64);

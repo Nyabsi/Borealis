@@ -35,6 +35,7 @@
 #include "schedule.h"
 #include "schedule_beams.h"
 #include "ticks.h"
+#include "trackpad.h"
 #include "usb_manager.h"
 #include "identity.h"
 #include "msg_router.h"
@@ -337,6 +338,17 @@ static void fingers(int argc, char **argv)
 		capsense_command(argv[1]);
 }
 #endif
+
+static const char trackpad_help[] =
+	"trackpad [ debug | debug_raw | save_cal | clear_cal ]\n";
+
+static void trackpad(int argc, char **argv)
+{
+	if (argc < 2)
+		debug_printf("%s", trackpad_help);
+	else
+		trackpad_command(argv[1]);
+}
 
 static void lep(int argc, char **argv)
 {
@@ -725,6 +737,7 @@ static const struct {
 #ifdef BOARD_CAPSENSE
 	{ "fingers", fingers, fingers_help },
 #endif
+	{ "trackpad", trackpad, trackpad_help },
 	{ "lep", lep,
 	  "lep           (print status)\nlep suspend\nlep resume\n" },
 	{ "schedule", schedule,

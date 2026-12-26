@@ -33,6 +33,7 @@
 #define configKERNEL_INTERRUPT_PRIORITY         (15 << 4)
 #define configMAX_SYSCALL_INTERRUPT_PRIORITY    (5 << 4)
 #define INCLUDE_vTaskDelay                      1
+#define INCLUDE_vTaskSuspend                    1
 #define INCLUDE_uxTaskPriorityGet               1
 #define INCLUDE_vTaskPrioritySet                1
 #define INCLUDE_vTaskDelayUntil                 1

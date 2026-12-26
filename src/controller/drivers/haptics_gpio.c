@@ -36,11 +36,6 @@ static int setup(void)
 	if (h.ready)
 		return 0;
 
-	uint16_t least_ma = (uint16_t)config_int("min_haptics_current_ma", 900);
-	if (usb_power() && battery_ti_on() &&
-	    battery_ti_available_ma() < least_ma)
-		return 1;
-
 	h.enable = (uint8_t)board_place(F_HAPTICS);
 	h.signal = (uint8_t)board_place(F_HAPTICS_SIGNAL);
 	if (h.enable == 0xFF || h.signal == 0xFF)

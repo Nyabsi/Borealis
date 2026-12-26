@@ -172,7 +172,7 @@ static void fpga_start_up(void)
 	pin_set_active(POWER, true);
 	fpga_loaded = fpga_load();
 
-	vTaskDelay(10);
+	vTaskDelay(10 + 1);
 	reset_pulse();
 	fpga_identify();
 	if (fpga_loaded && !fpga_identified())

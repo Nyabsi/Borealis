@@ -13,6 +13,8 @@
 #include "listener.h"
 #include "battery.h"
 #include "battery_ti.h"
+#include "board_def.h"
+#include "bq24297.h"
 #include "buttons.h"
 #include "config.h"
 #include "debug.h"
@@ -40,6 +42,10 @@
 #include "power_types.h"
 
 #define NONE 0xFF
+
+#ifndef BOARD_SOFT_OFF_AGAIN_MS
+#define BOARD_SOFT_OFF_AGAIN_MS 750
+#endif
 
 static volatile uint8_t state = POWER_INIT;
 static uint8_t wanted = NONE;
@@ -270,7 +276,7 @@ static bool silego_off(void)
 	pin_set_mode(pin, 0x28);
 	pin_set_dir(pin, true);
 	pin_set_active(pin, false);
-	vTaskDelay(1);
+	vTaskDelay(1 + 1);
 	pin_set_active(pin, true);
 
 	return true;
@@ -286,6 +292,11 @@ static void shut_down(void)
 {
 	static bool said;
 	uint32_t wait = 0;
+	bool forced = false;
+
+#ifdef BOARD_CRITICAL_CUT_OFF
+	forced = battery_ti_critical() && bq24_ok();
+#endif
 
 	if (!said)
 		log_event(LOG_SWITCHING_OFF);
@@ -294,23 +305,23 @@ static void shut_down(void)
 	tick_cancel(silego_again, 0);
 
 	for (uint8_t n = 9; !haptics_idle();) {
-		vTaskDelay(50);
+		vTaskDelay(50 + 1);
 		if (n-- == 0)
 			break;
 	}
 
 	haptics_shutdown();
-	vTaskDelay(50);
+	vTaskDelay(50 + 1);
 
 	if (battery.charger) {
 		while (power_button_pressed())
-			vTaskDelay(100);
+			vTaskDelay(100 + 1);
 
 		debug_log("MP2667: shutting down\n");
 		battery_disconnect();
-	} else if (!said && cable != 0xFF && !pin_is_active(cable) &&
+	} else if (!forced && !said && cable != 0xFF && !pin_is_active(cable) &&
 	           silego_off()) {
-		tick_after(silego_again, 750, false, 0);
+		tick_after(silego_again, BOARD_SOFT_OFF_AGAIN_MS, false, 0);
 		wait = 20000;
 	} else if (battery_ti_shut_down())
 		wait = 500;

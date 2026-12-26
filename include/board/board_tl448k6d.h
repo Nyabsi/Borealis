@@ -174,7 +174,7 @@
         [SPI_MAPPED] = { 6000000, 0, 1, 5, PIN_NONE, 122, 0, false },     \
         [SPI_CIRQUE] = { 20000000, 0, 1, 5, PIN_NONE, 0, 0, false },      \
         /* the motion sensor, read faster; unused */                      \
-        [SPI_IMU_FAST] = { 20000000, 1, 0, 14, 26, 0, 1, false },
+        [SPI_IMU_FAST] = { 20000000, 1, 0, 14, PIN_NONE, 0, 1, false },
 
 #define BOARD_SPI0_DEVICES 3, { { 5, 255 }, { 5, 255 }, { 5, 255 } }
 #define BOARD_SPI1_DEVICES 3, { { 14, 255 }, { 14, 255 }, { 15, 26 } }

@@ -8,6 +8,7 @@
  */
 
 #include "haptics_timer.h"
+#include "board_def.h"
 #include "debug.h"
 #include "fpga_pins.h"
 #include "pins.h"
@@ -61,6 +62,9 @@ static void stop(void)
 	tick_cancel(stopped, 0);
 	tm_irq(h.out, false);
 	tm_stop(h.out);
+#ifdef BOARD_HAPTICS_INDEX
+	h.periods = 0;
+#endif
 }
 
 static void stopped(uint32_t arg)
@@ -138,6 +142,7 @@ int haptics_timer_pulse(uint32_t us, uint32_t count, uint32_t between_us,
 		return 1;
 	if (!count || !us) {
 		stop();
+		playing = NO_SONG;
 		return 0;
 	}
 
@@ -217,6 +222,9 @@ static void song_step(void)
 	h.hz = hz;
 	h.duty = duty;
 	h.periods = (uint32_t)((float)n->ms * hz / 1000.0f);
+#ifdef BOARD_HAPTICS_INDEX
+	h.priority = 0xFFFF;
+#endif
 	go();
 	place++;
 }

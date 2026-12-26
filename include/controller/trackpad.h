@@ -15,6 +15,8 @@
 bool trackpad_start(void);
 void trackpad_tick(void);
 bool trackpad_report(uint8_t out[8]);
+void trackpad_calibrate(void);
+void trackpad_command(const char *what);
 
 /* how many measurements, and cells */
 struct tp_geo {
@@ -168,7 +170,7 @@ struct tp_pad {
 	const struct tp_range *range_x, *range_y;
 	uint8_t swap;
 	int16_t *stage;
-	uint8_t show_xyz, show_raw, save; /* never set */
+	uint8_t show_xyz, show_raw, save;
 };
 
 #endif

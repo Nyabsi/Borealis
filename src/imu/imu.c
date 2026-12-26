@@ -229,7 +229,7 @@ static void suspend(void)
 	if (wom) {
 		debug_log("IMU: WOM enabled\n");
 		driver->wom_on(motion_threshold, motion_rate);
-		vTaskDelay((uint8_t)(2000.0f / motion_rate));
+		vTaskDelay((uint8_t)(2000.0f / motion_rate) + 1);
 		driver->clear();
 		pin_irq_on(PIN_IMU);
 		wom_active = true;
