@@ -29,6 +29,7 @@
 #include "task.h"
 #include "inputs_types.h"
 
+#define PAD_CLICKED 0x40000  /* in the buttons */
 #define PAD_TOUCHED 0x100000 /* in the buttons */
 #define UNKNOWN 0xFFFF
 #define ONE 0x3F800000 /* 1.0f, compared as bits */
@@ -443,11 +444,19 @@ bool inputs_mapped(void)
 
 static void fill(struct state *s)
 {
+	bool touched = (has_pad || has_mapped) && s->touch;
+
 	if (s->buttons & 1)
 		s->trigger = 0xFF;
 	else if (!has_trigger && !has_mapped)
 		s->trigger = 0;
-	if ((has_pad || has_mapped) && s->touch) {
+
+#ifdef BOARD_PAD_CLICK_TOUCHES
+	if (s->buttons & PAD_CLICKED)
+		touched = true;
+#endif
+
+	if (touched) {
 		s->buttons |= PAD_TOUCHED;
 		return;
 	}
@@ -546,7 +555,9 @@ uint8_t inputs_report(uint32_t pressed, bool anyway, uint8_t *r)
 
 void inputs_tick(void)
 {
+#ifdef BOARD_TRACKPAD
 	trackpad_tick();
+#endif
 
 	if (has_trigger)
 		adc_read(trig.adc, trigger_read);
@@ -584,7 +595,9 @@ uint32_t inputs_start(void)
 
 	memset(&now, 0, sizeof now);
 	if (strcmp(config_text("mode"), "hmd")) {
+#ifdef BOARD_TRACKPAD
 		has_pad = trackpad_start();
+#endif
 		has_fingers = capsense_start();
 		has_trigger = config_int("trigger", 0) != 0;
 		has_mapped = config_int("mapped_input", 0) != 0;

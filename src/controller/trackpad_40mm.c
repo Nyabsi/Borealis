@@ -7,9 +7,6 @@
  *	Nyabsi <nyabsi@sovellus.cc>
  */
 
-/* The 40 mm round trackpad of the VIVE Controller (2018), ported from the firmware it ships with
- * (the watchman v3 build of May 2018). */
-
 #include "trackpad_40mm.h"
 #include "trackpad.h"
 #include "config.h"

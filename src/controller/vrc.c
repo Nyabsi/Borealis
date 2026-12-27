@@ -402,7 +402,9 @@ static void __attribute__((noinline)) command(const uint8_t *m, bool radio)
 		break;
 #endif
 	case VRC_PAD_CALIBRATE:
+#ifdef BOARD_TRACKPAD
 		trackpad_calibrate();
+#endif
 		break;
 	/* a haptic pulse; in practice they go by play_pulse() */
 	case VRC_PULSE: {
@@ -563,9 +565,11 @@ static void handle(const struct event *e)
 	} else if (e->type == SONG)
 		haptics_song(e->data[0]);
 	else if (e->type == PAD) {
+#ifdef BOARD_TRACKPAD
 		uint8_t v[8];
 		if (trackpad_report(v))
 			inputs_pad(v);
+#endif
 
 		vrc_read(READ_PAD);
 	} else if (e->type == CAPSENSE) {

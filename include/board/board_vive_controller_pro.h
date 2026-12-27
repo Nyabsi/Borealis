@@ -55,6 +55,7 @@
 
 #define BOARD_IMU_DRIVERS &imu_invensense
 #define BOARD_TRACKPAD &trackpad_40mm
+#define BOARD_PAD_CLICK_TOUCHES
 #define BOARD_REMAP_AT_INTAKE 1
 
 /* clang-format off */

@@ -173,42 +173,15 @@ struct tp_pad {
 struct trackpad_driver {
 	void (*start)(struct tp_pad *p, uint8_t kind);
 	void (*frame)(struct tp_pad *p, uint8_t out[8]);
-	void (*calibrate)(
-		struct tp_pad *p); /* take the untouched pad again and store it */
+	void (*calibrate)(struct tp_pad *p); /* store the untouched pad anew */
 };
 
 extern const struct trackpad_driver trackpad_generic, trackpad_40mm;
 
-#ifdef BOARD_TRACKPAD
 bool trackpad_start(void);
 void trackpad_tick(void);
 bool trackpad_report(uint8_t out[8]);
 void trackpad_calibrate(void);
 void trackpad_command(const char *what);
-#else
-static inline bool trackpad_start(void)
-{
-	return false;
-}
-
-static inline void trackpad_tick(void)
-{
-}
-
-static inline bool trackpad_report(uint8_t out[8])
-{
-	(void)out;
-	return false;
-}
-
-static inline void trackpad_calibrate(void)
-{
-}
-
-static inline void trackpad_command(const char *what)
-{
-	(void)what;
-}
-#endif
 
 #endif

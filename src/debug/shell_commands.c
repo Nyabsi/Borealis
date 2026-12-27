@@ -339,6 +339,7 @@ static void fingers(int argc, char **argv)
 }
 #endif
 
+#ifdef BOARD_TRACKPAD
 static const char trackpad_help[] =
 	"trackpad [ debug | debug_raw | save_cal | clear_cal ]\n";
 
@@ -349,6 +350,7 @@ static void trackpad(int argc, char **argv)
 	else
 		trackpad_command(argv[1]);
 }
+#endif
 
 static void lep(int argc, char **argv)
 {
@@ -737,7 +739,9 @@ static const struct {
 #ifdef BOARD_CAPSENSE
 	{ "fingers", fingers, fingers_help },
 #endif
+#ifdef BOARD_TRACKPAD
 	{ "trackpad", trackpad, trackpad_help },
+#endif
 	{ "lep", lep,
 	  "lep           (print status)\nlep suspend\nlep resume\n" },
 	{ "schedule", schedule,

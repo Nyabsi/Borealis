@@ -7,8 +7,6 @@
  *	Nyabsi <nyabsi@sovellus.cc>
  */
 
-/* Finds fingers on the pad and follows them, as Valve's firmware has done since late 2018. */
-
 #include "trackpad.h"
 #include "trackpad_measure.h"
 #include "config.h"
