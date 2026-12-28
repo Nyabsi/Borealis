@@ -1,0 +1,146 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+#
+# Authors:
+#	LucHeart <luc@luc.cat>
+
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE: borealis-dev:ci
+
+jobs:
+  build:
+    name: Build (${{ matrix.board }})
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # The supported targets; a board still in progress stays out of this list.
+        board:
+          - tl448k6d
+          - index_controller
+          - vive_controller_pro
+          - vive_tracker
+          - vive_tracker_ver3
+    steps:
+      # The pull request's own commit, not GitHub's merge of it, so the hash in the names exists.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: ./.github/actions/toolchain
+        with:
+          tag: ${{ env.IMAGE }}
+
+      - name: Build the firmware
+        run: |
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          docker run --rm --user "$(id -u):$(id -g)" -e SOURCE_DATE_EPOCH \
+            -v "$PWD":/work/firmware -w /work/firmware \
+            "$IMAGE" make -j"$(nproc)" BOARD_TYPE=${{ matrix.board }} OUT=out
+          mkdir -p dist
+          cp out/firmware.fw "dist/borealis-$(git rev-parse --short=7 HEAD)-${{ matrix.board }}.fw"
+
+      # Only for the package job to collect.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: board-${{ matrix.board }}
+          path: dist/
+          retention-days: 1
+          if-no-files-found: error
+
+  package:
+    name: Package
+    needs: build
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: board-*
+          path: dist/
+          merge-multiple: true
+
+      - name: Write CHECKSUMS
+        id: name
+        run: |
+          (cd dist && sha256sum *.fw > CHECKSUMS)
+          cat dist/CHECKSUMS
+          date="$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y%m%d)"
+          echo "name=borealis-$date-$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: board-checksums
+          path: dist/CHECKSUMS
+          retention-days: 1
+          if-no-files-found: error
+
+      # The boards' artifacts and CHECKSUMS become one, and are deleted. GitHub serves it as <name>.zip.
+      - uses: actions/upload-artifact/merge@v7
+        with:
+          name: ${{ steps.name.outputs.name }}
+          pattern: board-*
+          retention-days: 7
+          delete-merged: true
+
+  format:
+    name: Check format
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/toolchain
+        with:
+          tag: ${{ env.IMAGE }}
+
+      - name: make check-format
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "$PWD":/work/firmware -w /work/firmware \
+            "$IMAGE" make check-format
+
+  signoff:
+    name: Check sign-off
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Every commit of the pull request goes through the base branch's commit-msg hook, so a
+      # pull request that changes the hook is still checked by the one it is merging into.
+      - name: Check every commit
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git show "$BASE:.githooks/commit-msg" > "$RUNNER_TEMP/commit-msg"
+          fail=0
+          for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            git log -1 --format=%B "$sha" > "$RUNNER_TEMP/msg"
+            if ! sh "$RUNNER_TEMP/commit-msg" "$RUNNER_TEMP/msg"; then
+              echo "::error::$(git log -1 --format='%h %s' "$sha")"
+              fail=1
+            fi
+          done
+          exit $fail

@@ -1,0 +1,31 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+#
+# Authors:
+#	LucHeart <luc@luc.cat>
+
+name: Toolchain
+description: Builds the image env.sh uses, from the Dockerfile, cached between runs.
+
+inputs:
+  tag:
+    description: The tag to give the image.
+    default: borealis-dev:ci
+
+runs:
+  using: composite
+  steps:
+    - uses: docker/setup-buildx-action@v4
+
+    # Without this, every build leaves a .dockerbuild record among the artifacts for 90 days.
+    - uses: docker/build-push-action@v7
+      env:
+        DOCKER_BUILD_RECORD_UPLOAD: false
+      with:
+        context: .
+        file: Dockerfile
+        load: true
+        tags: ${{ inputs.tag }}
+        cache-from: type=gha,scope=toolchain
+        cache-to: type=gha,scope=toolchain,mode=max
