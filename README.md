@@ -17,6 +17,13 @@ An open source application firmware for Atmel ATSAMG55 Processor.
  
 Look at the [Borealis Wiki](https://github.com/Nyabsi/Borealis/wiki) for further information about flashing and building the project.
 
+## What does it do?
+
+- Fixes awful behaviour on Tundras such as turning on while charging.
+- Improves battery life up to ~2x more, under ideal conditions!
+- Liberates your closed source firmware, allowing for hardware modifications :>
+- Adds new swag charging indicator, makes it more obvious that your devices is charging :o
+
 ## Supported devices
 
 > [!CAUTION]
