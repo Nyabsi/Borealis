@@ -5,6 +5,7 @@
  *
  * Authors:
  *	Nyabsi <nyabsi@sovellus.cc>
+ *	YusufOzmen01 <yusufmarquina@gmail.com>
  */
 
 #include "power.h"
@@ -546,7 +547,8 @@ static uint16_t min_sensors_ma;
 
 bool power_light_allowed(void)
 {
-	if (battery_ti_on() && battery_ti_available_ma() < min_sensors_ma)
+	if (battery_ti_on() && battery_ti_low() &&
+	    battery_ti_available_ma() < min_sensors_ma)
 		return false;
 	return msg_route() != ROUTE_NONE;
 }
